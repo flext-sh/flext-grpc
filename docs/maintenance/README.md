@@ -15,7 +15,7 @@ formatter, validates links and examples, and audits the resulting content. Read 
 reports under `.reports/docs/` when the command reports a finding. An audit finding
 requires a source correction even if the command exits zero.
 
-When a generator input changes, run `make gen` twice and require both runs to reach the
+When a generator input changes, run `make check` twice and require both runs to reach the
 generator's fixed-point verification before running `make docs` again. Edit handwritten
 source documents and generator inputs at their owners; generated pages are projections.
 

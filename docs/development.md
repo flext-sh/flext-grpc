@@ -18,8 +18,6 @@ available on this branch.
 
 ```bash
 make setup
-make gen
-make fmt
 make check
 make test
 make build
@@ -97,6 +95,6 @@ outcome and the observable model state or transport effect. Do not assert privat
 construction details or replace a runtime owner with a test double. For network
 behavior, validate the real listener and client interaction with bounded timeouts.
 
-Review generated output, documentation, and the exact changed scope after `make gen`.
+Review generated output, documentation, and the exact changed scope after `make check`.
 Run the native gates locally before publishing a PR; rerun at the integration SHA after
 merging.
