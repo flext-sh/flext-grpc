@@ -54,7 +54,7 @@ Run lifecycle and validation commands from the active workspace root:
 
 ```bash
 make setup
-make gen
+make check
 make check
 make test
 make docs

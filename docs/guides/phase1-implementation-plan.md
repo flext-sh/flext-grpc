@@ -26,7 +26,7 @@ From the active workspace root, run the selector-free native commands:
 
 ```bash
 make setup
-make gen
+make check
 make check
 make test
 make build
