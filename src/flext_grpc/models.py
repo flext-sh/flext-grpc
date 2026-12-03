@@ -1,4 +1,4 @@
-# AUTO-GENERATED FILE — Regenerate with: make gen
+# AUTO-GENERATED FILE — Regenerate with: make check
 """FLEXT gRPC Models - Consolidated Pydantic v2 Models.
 
 Unified namespace with nested classes following FLEXT principles and SOLID design.
