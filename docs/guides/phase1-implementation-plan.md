@@ -26,11 +26,10 @@ From the active workspace root, run the selector-free native commands:
 
 ```bash
 make setup
-make gen
+make lints
 make check
-make test
+make tests
 make build
-make docs
 ```
 
 Use `make help` to inspect the branch-matched command contract. Investigate nonzero
