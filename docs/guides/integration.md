@@ -54,10 +54,10 @@ Run lifecycle and validation commands from the active workspace root:
 
 ```bash
 make setup
-make gen
+make lints
 make check
-make test
-make docs
+make tests
+make build
 ```
 
 The root Makefile and its `make help` output are the command authority for this branch.

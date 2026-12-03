@@ -18,7 +18,8 @@ use `make help` for the verbs available on this branch.
 
 ```bash
 make setup
-make check CHECK_PHASE=complete
+make lints
+make check
 make tests
 make build
 ```
@@ -97,7 +98,6 @@ outcome and the observable model state or transport effect. Do not assert privat
 construction details or replace a runtime owner with a test double. For network
 behavior, validate the real listener and client interaction with bounded timeouts.
 
-Review generated output, documentation, and the exact changed scope after
-`make check CHECK_PHASE=complete`.
+Review generated output, documentation, and the exact changed scope after `make check`.
 Run the native gates locally before publishing a PR; rerun at the integration SHA after
 merging.
