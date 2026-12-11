@@ -17,7 +17,24 @@ if TYPE_CHECKING:
     from flext_grpc import c, config, grpc, m, main, p, s, settings, t, u
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "c": "flext_grpc",
+    "config": "flext_grpc",
+    "d": "flext_core",
+    "e": "flext_core",
+    "grpc": "flext_grpc",
+    "h": "flext_core",
+    "m": "flext_grpc",
+    "main": "flext_grpc",
+    "p": "flext_grpc",
+    "r": "flext_core",
+    "s": "flext_grpc",
+    "settings": "flext_grpc",
+    "t": "flext_grpc",
+    "u": "flext_grpc",
+    "x": "flext_core",
+}
+__all__ = (
     "c",
     "config",
     "d",
@@ -35,25 +52,4 @@ __all__: tuple[str, ...] = (
     "x",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "c": "flext_grpc",
-        "config": "flext_grpc",
-        "d": "flext_core",
-        "e": "flext_core",
-        "grpc": "flext_grpc",
-        "h": "flext_core",
-        "m": "flext_grpc",
-        "main": "flext_grpc",
-        "p": "flext_grpc",
-        "r": "flext_core",
-        "s": "flext_grpc",
-        "settings": "flext_grpc",
-        "t": "flext_grpc",
-        "u": "flext_grpc",
-        "x": "flext_core",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

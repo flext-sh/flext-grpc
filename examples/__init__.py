@@ -22,7 +22,29 @@ if TYPE_CHECKING:
     from flext_grpc import c, config, grpc, m, main, p, s, settings
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "ExamplesFlextGrpcConstants": ".constants",
+    "ExamplesFlextGrpcModels": ".models",
+    "ExamplesFlextGrpcProtocols": ".protocols",
+    "ExamplesFlextGrpcTypes": ".typings",
+    "ExamplesFlextGrpcUtilities": ".utilities",
+    "c": "flext_grpc",
+    "config": "flext_grpc",
+    "d": "flext_core",
+    "e": "flext_core",
+    "grpc": "flext_grpc",
+    "h": "flext_core",
+    "m": "flext_grpc",
+    "main": "flext_grpc",
+    "p": "flext_grpc",
+    "r": "flext_core",
+    "s": "flext_grpc",
+    "settings": "flext_grpc",
+    "t": ".typings",
+    "u": ".utilities",
+    "x": "flext_core",
+}
+__all__ = (
     "ExamplesFlextGrpcConstants",
     "ExamplesFlextGrpcModels",
     "ExamplesFlextGrpcProtocols",
@@ -45,30 +67,4 @@ __all__: tuple[str, ...] = (
     "x",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "ExamplesFlextGrpcConstants": ".constants",
-        "ExamplesFlextGrpcModels": ".models",
-        "ExamplesFlextGrpcProtocols": ".protocols",
-        "ExamplesFlextGrpcTypes": ".typings",
-        "ExamplesFlextGrpcUtilities": ".utilities",
-        "c": "flext_grpc",
-        "config": "flext_grpc",
-        "d": "flext_core",
-        "e": "flext_core",
-        "grpc": "flext_grpc",
-        "h": "flext_core",
-        "m": "flext_grpc",
-        "main": "flext_grpc",
-        "p": "flext_grpc",
-        "r": "flext_core",
-        "s": "flext_grpc",
-        "settings": "flext_grpc",
-        "t": ".typings",
-        "u": ".utilities",
-        "x": "flext_core",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

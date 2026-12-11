@@ -19,7 +19,14 @@ if TYPE_CHECKING:
     from flext_grpc._models.runtime_models import FlextGrpcModelsRuntime
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextGrpcModelsBase": ".base",
+    "FlextGrpcModelsChannel": ".channel_models",
+    "FlextGrpcModelsConfig": ".config",
+    "FlextGrpcModelsMessage": ".message_models",
+    "FlextGrpcModelsRuntime": ".runtime_models",
+}
+__all__ = (
     "FlextGrpcModelsBase",
     "FlextGrpcModelsChannel",
     "FlextGrpcModelsConfig",
@@ -27,22 +34,4 @@ __all__: tuple[str, ...] = (
     "FlextGrpcModelsRuntime",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextGrpcModelsBase": ".base",
-        "FlextGrpcModelsChannel": ".channel_models",
-        "FlextGrpcModelsConfig": ".config",
-        "FlextGrpcModelsMessage": ".message_models",
-        "FlextGrpcModelsRuntime": ".runtime_models",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextGrpcModelsBase",
-        "FlextGrpcModelsChannel",
-        "FlextGrpcModelsConfig",
-        "FlextGrpcModelsMessage",
-        "FlextGrpcModelsRuntime",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
