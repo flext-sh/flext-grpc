@@ -54,7 +54,9 @@ class FlextGrpcUtilitiesGrpc:
 
         def _build_client() -> p.Grpc.Client:
             return m.Grpc.Client(
-                channel=m.Grpc.Channel.model_validate(channel_result.value),
+                channel=m.Grpc.Channel.model_validate(
+                    channel_result.value, from_attributes=True
+                ),
                 options=resolved_options,
             )
 

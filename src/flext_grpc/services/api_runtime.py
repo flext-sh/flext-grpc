@@ -95,9 +95,15 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
 
         return r[p.Grpc.CompleteSetup].ok(
             m.Grpc.CompleteSetup(
-                server=m.Grpc.Server.model_validate(server_result.value),
-                client=m.Grpc.Client.model_validate(client_result.value),
-                service=m.Grpc.Service.model_validate(service_result.value),
+                server=m.Grpc.Server.model_validate(
+                    server_result.value, from_attributes=True
+                ),
+                client=m.Grpc.Client.model_validate(
+                    client_result.value, from_attributes=True
+                ),
+                service=m.Grpc.Service.model_validate(
+                    service_result.value, from_attributes=True
+                ),
                 target=target,
             ),
         )
