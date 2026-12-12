@@ -17,7 +17,14 @@ from collections.abc import Mapping, MutableMapping, Sequence
 from flext_cli import cli
 
 from examples import c, p, r, t
-from flext_grpc import FlextGrpc, FlextGrpcConstants, FlextGrpcModels, FlextGrpcSettings
+from flext_grpc import (
+    FlextGrpc,
+    FlextGrpcConstants,
+    FlextGrpcModels,
+    FlextGrpcProtocols,
+    FlextGrpcSettings,
+    FlextGrpcTypes,
+)
 
 
 class ExamplesFlextGrpcAdvancedUsage:
@@ -54,17 +61,17 @@ class ExamplesFlextGrpcAdvancedUsage:
         return self._settings_cls
 
     @property
-    def c(self) -> type[c]:
+    def c(self) -> type[FlextGrpcConstants]:
         """Public accessor for constants facade."""
         return self._c
 
     @property
-    def p(self) -> type[p]:
+    def p(self) -> type[FlextGrpcProtocols]:
         """Public accessor for protocols facade."""
         return self._p
 
     @property
-    def t(self) -> type[t]:
+    def t(self) -> type[FlextGrpcTypes]:
         """Public accessor for typings facade."""
         return self._t
 
