@@ -16,7 +16,7 @@ from collections.abc import Mapping, MutableMapping, Sequence
 
 from flext_cli import cli
 
-from examples import c, p, r, t
+from examples import p, r
 from flext_grpc import FlextGrpc, FlextGrpcConstants, FlextGrpcModels, FlextGrpcSettings
 
 
@@ -29,9 +29,6 @@ class ExamplesFlextGrpcAdvancedUsage:
         self._constants = FlextGrpcConstants
         self._models = FlextGrpcModels
         self._settings_cls = FlextGrpcSettings
-        self._c = c
-        self._p = p
-        self._t = t
 
     @property
     def grpc(self) -> FlextGrpc:
@@ -52,21 +49,6 @@ class ExamplesFlextGrpcAdvancedUsage:
     def settings_cls(self) -> type[FlextGrpcSettings]:
         """Public accessor for settings class."""
         return self._settings_cls
-
-    @property
-    def c(self) -> type[c]:
-        """Public accessor for constants facade."""
-        return self._c
-
-    @property
-    def p(self) -> type[p]:
-        """Public accessor for protocols facade."""
-        return self._p
-
-    @property
-    def t(self) -> type[t]:
-        """Public accessor for typings facade."""
-        return self._t
 
     @staticmethod
     def emit(message: str) -> None:
@@ -195,7 +177,7 @@ class ExamplesFlextGrpcAdvancedUsage:
                 The resulting ``p.Result[FlextGrpcModels.Grpc.CompleteSetup]``.
 
             """
-            c_facade = self._outer.c
+            c_facade = FlextGrpcConstants
             if host is None:
                 host = c_facade.LOCALHOST
             if methods is None:

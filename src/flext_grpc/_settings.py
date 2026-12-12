@@ -13,12 +13,13 @@ from __future__ import annotations
 from typing import Annotated
 
 from flext_core import FlextSettings, m
+from pydantic_settings import SettingsConfigDict
 
 
 class FlextGrpcSettings(FlextSettings):
     """gRPC runtime settings; fields under ``settings.Grpc.*``."""
 
-    model_config = m.SettingsConfigDict(
+    model_config = SettingsConfigDict(
         env_prefix="FLEXT_GRPC_",
         env_nested_delimiter="__",
         extra="ignore",
