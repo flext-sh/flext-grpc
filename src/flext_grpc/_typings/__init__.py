@@ -16,12 +16,10 @@ if TYPE_CHECKING:
     from flext_grpc._typings.domain import FlextGrpcTypesDomain
 
 
-__all__: tuple[str, ...] = ("FlextGrpcTypesDomain", "FlextGrpcTypingsBase")
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextGrpcTypesDomain": ".domain",
+    "FlextGrpcTypingsBase": ".base",
+}
+__all__ = ("FlextGrpcTypesDomain", "FlextGrpcTypingsBase")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextGrpcTypesDomain": ".domain", "FlextGrpcTypingsBase": ".base"},
-    public_exports=__all__,
-    deferred_members=("FlextGrpcTypesDomain",),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

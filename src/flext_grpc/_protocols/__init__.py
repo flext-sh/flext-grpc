@@ -25,7 +25,20 @@ if TYPE_CHECKING:
     from flext_grpc._protocols.stream_protocols import FlextGrpcProtocolsStream
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextGrpcProtocolsBase": ".base",
+    "FlextGrpcProtocolsChannel": ".channel_protocols",
+    "FlextGrpcProtocolsChannelModels": ".channel_models",
+    "FlextGrpcProtocolsConfig": ".config",
+    "FlextGrpcProtocolsConnection": ".connection_protocols",
+    "FlextGrpcProtocolsMessageModels": ".message_models",
+    "FlextGrpcProtocolsResource": ".resource_protocols",
+    "FlextGrpcProtocolsRuntimeModels": ".runtime_models",
+    "FlextGrpcProtocolsServer": ".server_protocols",
+    "FlextGrpcProtocolsService": ".service_protocols",
+    "FlextGrpcProtocolsStream": ".stream_protocols",
+}
+__all__ = (
     "FlextGrpcProtocolsBase",
     "FlextGrpcProtocolsChannel",
     "FlextGrpcProtocolsChannelModels",
@@ -39,34 +52,4 @@ __all__: tuple[str, ...] = (
     "FlextGrpcProtocolsStream",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextGrpcProtocolsBase": ".base",
-        "FlextGrpcProtocolsChannel": ".channel_protocols",
-        "FlextGrpcProtocolsChannelModels": ".channel_models",
-        "FlextGrpcProtocolsConfig": ".config",
-        "FlextGrpcProtocolsConnection": ".connection_protocols",
-        "FlextGrpcProtocolsMessageModels": ".message_models",
-        "FlextGrpcProtocolsResource": ".resource_protocols",
-        "FlextGrpcProtocolsRuntimeModels": ".runtime_models",
-        "FlextGrpcProtocolsServer": ".server_protocols",
-        "FlextGrpcProtocolsService": ".service_protocols",
-        "FlextGrpcProtocolsStream": ".stream_protocols",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextGrpcProtocolsBase",
-        "FlextGrpcProtocolsChannel",
-        "FlextGrpcProtocolsChannelModels",
-        "FlextGrpcProtocolsConfig",
-        "FlextGrpcProtocolsConnection",
-        "FlextGrpcProtocolsMessageModels",
-        "FlextGrpcProtocolsResource",
-        "FlextGrpcProtocolsRuntimeModels",
-        "FlextGrpcProtocolsServer",
-        "FlextGrpcProtocolsService",
-        "FlextGrpcProtocolsStream",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

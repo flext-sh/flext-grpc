@@ -18,14 +18,13 @@
   Topic :: Software Development :: Libraries :: Python Modules, Typing :: Typed
 - Project class: `domain`
 - Keywords: `enterprise`, `flext`, `grpc`, `microservices`, `protobuf`, `typed`
-- Main facades: `FlextGrpc`, `FlextGrpcConfig`, `FlextGrpcConstants`, `FlextGrpcErrors`,
-  `FlextGrpcModels`, `FlextGrpcModelsConfigNamespace`, `FlextGrpcProtocols`,
-  `FlextGrpcServiceBase` (+4 more)
-- Alias exports: `c`, `d`, `e`, `h`, `m`, `p`, `r`, `s`, `t`, `u`, `x`
-- Public symbol exports: `FlextGrpc`, `FlextGrpcConfig`, `FlextGrpcConstants`,
-  `FlextGrpcErrors`, `FlextGrpcModels`, `FlextGrpcModelsConfigNamespace`,
-  `FlextGrpcProtocols`, `FlextGrpcServiceBase`, `FlextGrpcSettings`, `FlextGrpcTypes`
-  (+6 more)
+- Main facades: `FlextGrpcVersion`, `FlextGrpcConfig`, `FlextGrpcSettings`, `FlextGrpc`,
+  `FlextGrpcServiceBase`, `FlextGrpcModelsConfigNamespace`, `FlextGrpcConstants`,
+  `FlextGrpcErrors` (+4 more)
+- Alias exports: `s`, `c`, `m`, `p`, `t`, `u`, `d`, `e`, `h`, `r`, `x`
+- Public symbol exports: `FlextGrpcVersion`, `FlextGrpcConfig`, `config`,
+  `FlextGrpcSettings`, `settings`, `FlextGrpc`, `grpc`, `FlextGrpcServiceBase`, `main`,
+  `FlextGrpcModelsConfigNamespace` (+6 more)
 - Exported module shortcuts: *none*
 - Generated module pages: `10`
 

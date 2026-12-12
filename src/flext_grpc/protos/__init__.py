@@ -28,7 +28,19 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "DESCRIPTOR": ".flext_pb2",
+    "GRPC_GENERATED_VERSION": ".flext_pb2_grpc",
+    "RPC_PYTHON_METHOD_NAMES": ".flext_pb2_grpc",
+    "EchoRequest": ".flext_pb2",
+    "EchoResponse": ".flext_pb2",
+    "FlextGrpcServiceServicer": ".flext_pb2_grpc",
+    "FlextGrpcServiceStub": ".flext_pb2_grpc",
+    "HealthRequest": ".flext_pb2",
+    "HealthResponse": ".flext_pb2",
+    "add_flext_grpc_service_servicer_to_server": ".flext_pb2_grpc",
+}
+__all__ = (
     "DESCRIPTOR",
     "GRPC_GENERATED_VERSION",
     "RPC_PYTHON_METHOD_NAMES",
@@ -41,20 +53,4 @@ __all__: tuple[str, ...] = (
     "add_flext_grpc_service_servicer_to_server",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "DESCRIPTOR": ".flext_pb2",
-        "GRPC_GENERATED_VERSION": ".flext_pb2_grpc",
-        "RPC_PYTHON_METHOD_NAMES": ".flext_pb2_grpc",
-        "EchoRequest": ".flext_pb2",
-        "EchoResponse": ".flext_pb2",
-        "FlextGrpcServiceServicer": ".flext_pb2_grpc",
-        "FlextGrpcServiceStub": ".flext_pb2_grpc",
-        "HealthRequest": ".flext_pb2",
-        "HealthResponse": ".flext_pb2",
-        "add_flext_grpc_service_servicer_to_server": ".flext_pb2_grpc",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
