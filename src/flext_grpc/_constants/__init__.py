@@ -16,15 +16,10 @@ if TYPE_CHECKING:
     from flext_grpc._constants.derived import FlextGrpcConstantsDerived
 
 
-__all__: tuple[str, ...] = ("FlextGrpcConstantsBase", "FlextGrpcConstantsDerived")
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextGrpcConstantsBase": ".base",
+    "FlextGrpcConstantsDerived": ".derived",
+}
+__all__ = ("FlextGrpcConstantsBase", "FlextGrpcConstantsDerived")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextGrpcConstantsBase": ".base", "FlextGrpcConstantsDerived": ".derived"},
-    public_exports=__all__,
-    deferred_members=(
-        "FlextGrpcConstantsBase",
-        "FlextGrpcConstantsDerived",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
