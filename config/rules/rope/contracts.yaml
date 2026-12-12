@@ -1,0 +1,38 @@
+# flext-grpc's own Rope contract rules. flext-infra composes them after its
+# packaged universal catalogue when `make mod` runs in this repository; they
+# name flext_grpc identities, so they live here and nowhere else.
+rules:
+  - id: grpc-channel-annotation-protocol-owner
+    operation: restructure
+    phase: contract-normalization
+    annotation_only: true
+    scope:
+      targets:
+        - distribution: flext-grpc
+          module: flext_grpc
+    pattern: '${receiver}.${member}'
+    goal: 'FlextGrpcProtocolsChannelModels.${member}'
+    arguments: {}
+    annotation_member_source: flext_grpc._models.channel_models.FlextGrpcModelsChannel
+    imports:
+      FlextGrpcProtocolsChannelModels: from flext_grpc._protocols.channel_models import FlextGrpcProtocolsChannelModels
+    bindings:
+      FlextGrpcProtocolsChannelModels: flext_grpc._protocols.channel_models.FlextGrpcProtocolsChannelModels
+      flext_grpc._models.channel_models.FlextGrpcModelsChannel: flext_grpc._models.channel_models.FlextGrpcModelsChannel
+  - id: grpc-runtime-annotation-protocol-owner
+    operation: restructure
+    phase: contract-normalization
+    annotation_only: true
+    scope:
+      targets:
+        - distribution: flext-grpc
+          module: flext_grpc
+    pattern: '${receiver}.${member}'
+    goal: 'FlextGrpcProtocolsRuntimeModels.${member}'
+    arguments: {}
+    annotation_member_source: flext_grpc._models.runtime_models.FlextGrpcModelsRuntime
+    imports:
+      FlextGrpcProtocolsRuntimeModels: from flext_grpc._protocols.runtime_models import FlextGrpcProtocolsRuntimeModels
+    bindings:
+      FlextGrpcProtocolsRuntimeModels: flext_grpc._protocols.runtime_models.FlextGrpcProtocolsRuntimeModels
+      flext_grpc._models.runtime_models.FlextGrpcModelsRuntime: flext_grpc._models.runtime_models.FlextGrpcModelsRuntime
