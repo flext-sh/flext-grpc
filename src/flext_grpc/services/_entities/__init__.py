@@ -26,7 +26,15 @@ if TYPE_CHECKING:
     from flext_grpc.services._entities.stream_manager import FlextGrpcStreamManagerImpl
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextGrpcClientManagerImpl": ".client_manager",
+    "FlextGrpcConnectionPoolImpl": ".connection_pool_impl",
+    "FlextGrpcMetricsCollectorImpl": ".metrics_collector",
+    "FlextGrpcServerManagerImpl": ".server_manager",
+    "FlextGrpcServiceHandlerImpl": ".service_handler",
+    "FlextGrpcStreamManagerImpl": ".stream_manager",
+}
+__all__ = (
     "FlextGrpcClientManagerImpl",
     "FlextGrpcConnectionPoolImpl",
     "FlextGrpcMetricsCollectorImpl",
@@ -35,16 +43,4 @@ __all__: tuple[str, ...] = (
     "FlextGrpcStreamManagerImpl",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextGrpcClientManagerImpl": ".client_manager",
-        "FlextGrpcConnectionPoolImpl": ".connection_pool_impl",
-        "FlextGrpcMetricsCollectorImpl": ".metrics_collector",
-        "FlextGrpcServerManagerImpl": ".server_manager",
-        "FlextGrpcServiceHandlerImpl": ".service_handler",
-        "FlextGrpcStreamManagerImpl": ".stream_manager",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
