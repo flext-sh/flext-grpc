@@ -13,14 +13,14 @@ rules:
         - distribution: flext-grpc
           module: flext_grpc._models.runtime_models
     pattern: '${receiver}.${member}'
-    goal: 'FlextGrpcProtocolsChannelModels.${member}'
+    goal: 'p.Grpc.${member}'
     arguments: {}
-    annotation_member_source: flext_grpc._models.channel_models.FlextGrpcModelsChannel
+    annotation_member_source: FlextGrpcModelsChannel
     imports:
-      FlextGrpcProtocolsChannelModels: from flext_grpc._protocols.channel_models import FlextGrpcProtocolsChannelModels
+      p: from flext_grpc import p
     bindings:
-      FlextGrpcProtocolsChannelModels: flext_grpc._protocols.channel_models.FlextGrpcProtocolsChannelModels
-      flext_grpc._models.channel_models.FlextGrpcModelsChannel: flext_grpc._models.channel_models.FlextGrpcModelsChannel
+      p.Grpc: flext_grpc.protocols.FlextGrpcProtocols.Grpc
+      FlextGrpcModelsChannel: flext_grpc._models.channel_models.FlextGrpcModelsChannel
   - id: grpc-runtime-annotation-protocol-owner
     operation: restructure
     phase: contract-normalization
@@ -30,11 +30,11 @@ rules:
         - distribution: flext-grpc
           module: flext_grpc._models.runtime_models
     pattern: '${receiver}.${member}'
-    goal: 'FlextGrpcProtocolsRuntimeModels.${member}'
+    goal: 'p.Grpc.${member}'
     arguments: {}
-    annotation_member_source: flext_grpc._models.runtime_models.FlextGrpcModelsRuntime
+    annotation_member_source: FlextGrpcModelsRuntime
     imports:
-      FlextGrpcProtocolsRuntimeModels: from flext_grpc._protocols.runtime_models import FlextGrpcProtocolsRuntimeModels
+      p: from flext_grpc import p
     bindings:
-      FlextGrpcProtocolsRuntimeModels: flext_grpc._protocols.runtime_models.FlextGrpcProtocolsRuntimeModels
-      flext_grpc._models.runtime_models.FlextGrpcModelsRuntime: flext_grpc._models.runtime_models.FlextGrpcModelsRuntime
+      p.Grpc: flext_grpc.protocols.FlextGrpcProtocols.Grpc
+      FlextGrpcModelsRuntime: flext_grpc._models.runtime_models.FlextGrpcModelsRuntime
