@@ -9,7 +9,9 @@ rules:
     scope:
       targets:
         - distribution: flext-grpc
-          module: flext_grpc
+          module: flext_grpc._models.channel_models
+        - distribution: flext-grpc
+          module: flext_grpc._models.runtime_models
     pattern: '${receiver}.${member}'
     goal: 'FlextGrpcProtocolsChannelModels.${member}'
     arguments: {}
@@ -26,7 +28,7 @@ rules:
     scope:
       targets:
         - distribution: flext-grpc
-          module: flext_grpc
+          module: flext_grpc._models.runtime_models
     pattern: '${receiver}.${member}'
     goal: 'FlextGrpcProtocolsRuntimeModels.${member}'
     arguments: {}
