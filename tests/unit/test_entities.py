@@ -213,7 +213,11 @@ class TestsFlextGrpcEntitiesRelations:
     @staticmethod
     def test_client_retains_attached_channel(channel: p.Grpc.Channel) -> None:
         """A channel passed at construction is exposed via the public field."""
-        client = m.Grpc.Client(channel=channel, options={}, domain_events=[])
+        client = m.Grpc.Client(
+            channel=m.Grpc.Channel.model_validate(channel),
+            options={},
+            domain_events=[],
+        )
         tm.that(client.channel, eq=channel)
 
     @staticmethod
@@ -229,7 +233,11 @@ class TestsFlextGrpcEntitiesRelations:
         channel: p.Grpc.Channel,
     ) -> None:
         """A client holding a valid channel validates successfully."""
-        client = m.Grpc.Client(channel=channel, options={}, domain_events=[])
+        client = m.Grpc.Client(
+            channel=m.Grpc.Channel.model_validate(channel),
+            options={},
+            domain_events=[],
+        )
         tm.ok(client.validate_business_rules())
 
     @staticmethod

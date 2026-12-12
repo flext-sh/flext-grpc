@@ -53,7 +53,10 @@ class FlextGrpcUtilitiesGrpc:
             return r[p.Grpc.Client].from_failure(channel_result)
 
         def _build_client() -> p.Grpc.Client:
-            return m.Grpc.Client(channel=channel_result.value, options=resolved_options)
+            return m.Grpc.Client(
+                channel=m.Grpc.Channel.model_validate(channel_result.value),
+                options=resolved_options,
+            )
 
         return r[p.Grpc.Client].create_from_callable(_build_client)
 
