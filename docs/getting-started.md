@@ -81,10 +81,10 @@ make setup
 
 ```bash
 # Test core imports
-python -c "from flext_grpc import create_server, FlextGrpcPlatform; print('Import successful')"
+ai-hub run -- python -c "from flext_grpc import create_server, FlextGrpcPlatform; print('Import successful')"
 
 # Test functionality
-python -c "
+ai-hub run -- python -c "
 from flext_grpc import create_server
 server = create_server('localhost', 50051, 10)
 print(f'Server: {server.address}, state: {server.state}')
@@ -186,16 +186,16 @@ print(f"Config: {settings.Grpc.host}:{settings.Grpc.port}")
 
 ```bash
 # Run a basic test
-make test tests/unit/test_config.py -k test_create_valid_config_with_defaults -v
+ai-hub run -- make test tests/unit/test_config.py -k test_create_valid_config_with_defaults -v
 
 # Check test coverage (currently 39%)
-make test tests/unit/test_config.py --cov=src/flext_grpc --cov-report=term
+ai-hub run -- make test tests/unit/test_config.py --cov=src/flext_grpc --cov-report=term
 
 # Type checking
-make check src/
+ai-hub run -- make check src/
 
 # Code linting
-make check check src/
+ai-hub run -- make check check src/
 ```
 
 ### Quality Status Check
@@ -204,7 +204,7 @@ Current status verification:
 
 ```bash
 # Verify imports work
-python -c "
+ai-hub run -- python -c "
 import sys
 from flext_grpc import create_server, create_client, FlextGrpcPlatform
 from flext_grpc import FlextGrpcSettings
@@ -212,7 +212,7 @@ print('✅ All imports successful')
 "
 
 # Test basic functionality
-python -c "
+ai-hub run -- python -c "
 from flext_grpc import create_server
 server = create_server('localhost', 50051, 10)
 print(f'✅ Server creation: {server.address}')

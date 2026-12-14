@@ -72,7 +72,7 @@ mismatches.
 ```bash
 # 1. Regenerate protobuf files
 cd src/flext_grpc/proto
-python -m grpc_tools.protoc --python_out=. --grpc_python_out=. -I. flext_grpc.proto
+ai-hub run -- python -m grpc_tools.protoc --python_out=. --grpc_python_out=. -I. flext_grpc.proto
 
 # 2. Fix import paths in generated files
 # Changed: import flext_grpc_pb2 as flext__grpc__pb2
@@ -82,7 +82,7 @@ python -m grpc_tools.protoc --python_out=. --grpc_python_out=. -I. flext_grpc.pr
 **Verification**:
 
 ```bash
-python -c "from flext_grpc import FlextGrpcPlatform; print('Import successful')"
+ai-hub run -- python -c "from flext_grpc import FlextGrpcPlatform; print('Import successful')"
 ```
 
 ## Current Issues
@@ -97,13 +97,13 @@ python -c "from flext_grpc import FlextGrpcPlatform; print('Import successful')"
 
 ```bash
 # Check test discovery
-make test --collect-only
+ai-hub run -- make test --collect-only
 
 # Run specific test modules
-make test tests/unit/test_config.py -v
+ai-hub run -- make test tests/unit/test_config.py -v
 
 # Full test execution
-make test tests/ -v
+ai-hub run -- make test tests/ -v
 ```
 
 **Expected Resolution**: Validate test execution and fix any remaining issues.
@@ -142,7 +142,7 @@ sys.path.insert(0, "src")  # For development
 
 ```bash
 make setup --all-packages
-make status grpcio grpcio-tools protobuf  # Check versions
+ai-hub run -- make status grpcio grpcio-tools protobuf  # Check versions
 ```
 
 ### Server Startup Issues
@@ -239,14 +239,14 @@ Based on 2025 gRPC Python best practices:
 ### Check Installation
 
 ```bash
-make status flext-grpc
-python -c "import flext_grpc; print('Installation OK')"
+ai-hub run -- make status flext-grpc
+ai-hub run -- python -c "import flext_grpc; print('Installation OK')"
 ```
 
 ### Verify Dependencies
 
 ```bash
-python -c "
+ai-hub run -- python -c "
 import grpc
 import google.protobuf
 print(f'gRPC: {grpc.__version__}')
@@ -257,7 +257,7 @@ print(f'Protobuf: {google.protobuf.__version__}')
 ### Test Core Functionality
 
 ```bash
-python -c "
+ai-hub run -- python -c "
 from flext_grpc import create_server, FlextGrpcPlatform
 server = create_server('localhost', 50051, 10)
 platform = FlextGrpcPlatform()
