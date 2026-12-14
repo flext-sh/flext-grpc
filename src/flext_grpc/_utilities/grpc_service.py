@@ -14,18 +14,23 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import TYPE_CHECKING, override
 
 import grpc
 from flext_core import u
 from google.protobuf import json_format, message_factory
-from google.protobuf.descriptor import Descriptor, MethodDescriptor, ServiceDescriptor
+from google.protobuf.descriptor import MethodDescriptor, ServiceDescriptor
 from google.protobuf.message import Message
 
-from flext_grpc import c, p, r
-from flext_grpc._utilities import FlextGrpcUtilitiesGrpcRuntime
+import flext_grpc
+from flext_grpc import _utilities, c, p
 from flext_grpc.protos import flext_pb2, flext_pb2_grpc
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from google.protobuf.descriptor import Descriptor
+
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -196,9 +201,9 @@ class FlextGrpcUtilitiesGrpcService:
             request,
         )
         if request_result.failure:
-            return r[TModel].from_failure(request_result)
+            return flext_grpc.r[TModel].from_failure(request_result)
         if not isinstance(channel, grpc.Channel):
-            return r[TModel].fail(
+            return flext_grpc.r[TModel].fail(
                 "Channel does not implement the grpc.Channel contract",
             )
         request_message = request_result.value
@@ -215,11 +220,13 @@ class FlextGrpcUtilitiesGrpcService:
                 raise TypeError(msg)
             return reply
 
-        reply_result = FlextGrpcUtilitiesGrpcRuntime.call_runtime(_call)
+        reply_result = _utilities.FlextGrpcUtilitiesGrpcRuntime.call_runtime(_call)
         if reply_result.failure:
-            return r[TModel].fail_op(
+            return flext_grpc.r[TModel].fail_op(
                 "gRPC call",
-                FlextGrpcUtilitiesGrpcRuntime.runtime_failure_message(reply_result),
+                (_utilities.FlextGrpcUtilitiesGrpcRuntime).runtime_failure_message(
+                    reply_result
+                ),
             )
         return FlextGrpcUtilitiesGrpcService.decode_message(
             response_type,
@@ -247,15 +254,15 @@ class FlextGrpcUtilitiesGrpcService:
         """
         missing = frozenset(c.Grpc.ServiceMethod).difference(handlers)
         if missing:
-            return r[bool].fail(
+            return flext_grpc.r[bool].fail(
                 f"Missing RPC handlers: {sorted(method.value for method in missing)}",
             )
         if not isinstance(server, grpc.Server):
-            return r[bool].fail(
+            return flext_grpc.r[bool].fail(
                 "Server does not implement the grpc.Server contract",
             )
         servicer = FlextGrpcUtilitiesGrpcService._HandlerServicer(handlers)
-        return FlextGrpcUtilitiesGrpcRuntime.run_runtime(
+        return _utilities.FlextGrpcUtilitiesGrpcRuntime.run_runtime(
             lambda: flext_pb2_grpc.add_flext_grpc_service_servicer_to_server(
                 servicer,
                 server,
