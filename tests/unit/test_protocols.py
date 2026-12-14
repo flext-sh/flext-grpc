@@ -16,7 +16,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Protocol, get_protocol_members, is_protocol, runtime_checkable
 
-from tests import FlextGrpcProtocols, c, p, tm
+import tests
+from tests import c, p
 
 # The protocols under test; each one's members are read from the protocol
 # itself (typing.get_protocol_members), never copied into the test.
@@ -74,7 +75,7 @@ class TestsFlextGrpcProtocolsUnit:
         """Each Grpc member is reported as a typing Protocol."""
         protocol = getattr(p.Grpc, protocol_name)
 
-        tm.ok(is_protocol(protocol))
+        tests.tm.ok(is_protocol(protocol))
 
     @staticmethod
     @c.Tests.MARK.parametrize("protocol_name", _PROTOCOL_NAMES)
@@ -85,7 +86,7 @@ class TestsFlextGrpcProtocolsUnit:
 
         instance = _build_conforming_instance(members)
 
-        tm.ok(isinstance(instance, protocol))
+        tests.tm.ok(isinstance(instance, protocol))
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -106,7 +107,7 @@ class TestsFlextGrpcProtocolsUnit:
 
         instance = _build_partial_instance(members, omit=missing_member)
 
-        tm.fail(isinstance(instance, protocol))
+        tests.tm.fail(isinstance(instance, protocol))
 
     @staticmethod
     @c.Tests.MARK.parametrize("protocol_name", _PROTOCOL_NAMES)
@@ -114,7 +115,7 @@ class TestsFlextGrpcProtocolsUnit:
         """A plain object with none of the members fails isinstance."""
         protocol = getattr(p.Grpc, protocol_name)
 
-        tm.fail(isinstance(object(), protocol))
+        tests.tm.fail(isinstance(object(), protocol))
 
     @staticmethod
     @c.Tests.MARK.parametrize("protocol_name", _PROTOCOL_NAMES)
@@ -127,7 +128,7 @@ class TestsFlextGrpcProtocolsUnit:
         # the observable runtime-checkability contract.
         result = isinstance(object(), protocol)
 
-        tm.fail(result)
+        tests.tm.fail(result)
 
     @staticmethod
     def test_tests_namespace_composes_source_protocols_observably() -> None:
@@ -139,8 +140,8 @@ class TestsFlextGrpcProtocolsUnit:
         """
         instance = _build_conforming_instance(_PROTOCOL_CONTRACTS["Server"])
 
-        tm.ok(isinstance(instance, FlextGrpcProtocols.Grpc.Server))
-        tm.ok(isinstance(instance, p.Grpc.Server))
+        tests.tm.ok(isinstance(instance, tests.FlextGrpcProtocols.Grpc.Server))
+        tests.tm.ok(isinstance(instance, p.Grpc.Server))
 
     @staticmethod
     def test_conforming_object_can_type_narrow_via_protocol() -> None:
@@ -154,4 +155,4 @@ class TestsFlextGrpcProtocolsUnit:
         # protocol machinery accepts, independent of the source definitions.
         instance = _build_conforming_instance(_PROTOCOL_CONTRACTS["Server"])
 
-        tm.ok(isinstance(instance, _Marker))
+        tests.tm.ok(isinstance(instance, _Marker))

@@ -8,7 +8,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
-from flext_grpc._protocols import FlextGrpcProtocolsChannel, FlextGrpcProtocolsServer
+if TYPE_CHECKING:
+    from flext_grpc._protocols import (
+        FlextGrpcProtocolsChannel,
+        FlextGrpcProtocolsServer,
+    )
+
 
 if TYPE_CHECKING:
     from concurrent.futures import Executor

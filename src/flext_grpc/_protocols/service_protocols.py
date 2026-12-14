@@ -6,10 +6,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
-from flext_grpc._protocols import FlextGrpcProtocolsChannel, FlextGrpcProtocolsServer
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from flext_grpc._protocols import (
+        FlextGrpcProtocolsChannel,
+        FlextGrpcProtocolsServer,
+    )
+
 
 if TYPE_CHECKING:
     from flext_core._protocols import FlextProtocolsResult

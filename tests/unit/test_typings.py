@@ -11,7 +11,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, tm, u
+import tests
+from tests import c
 
 
 class TestsFlextGrpcTypesUnit:
@@ -29,7 +30,7 @@ class TestsFlextGrpcTypesUnit:
     )
     def test_validate_target_accepts_wellformed_host_port(target: str) -> None:
         """A syntactically valid host:port with an in-range port validates true."""
-        tm.ok(u.Grpc.validate_target(target))
+        tests.tm.ok(tests.u.Grpc.validate_target(target))
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -50,7 +51,7 @@ class TestsFlextGrpcTypesUnit:
         target: str,
     ) -> None:
         """Missing host/port, bad host chars, or out-of-range ports validate false."""
-        tm.fail(u.Grpc.validate_target(target))
+        tests.tm.fail(tests.u.Grpc.validate_target(target))
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -65,7 +66,7 @@ class TestsFlextGrpcTypesUnit:
         target: str, expected: tuple[str, ...]
     ) -> None:
         """Parsing a valid target yields the host string and integer port."""
-        tm.that(u.Grpc.parse_target(target), eq=expected)
+        tests.tm.that(tests.u.Grpc.parse_target(target), eq=expected)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -74,8 +75,8 @@ class TestsFlextGrpcTypesUnit:
     )
     def test_parse_target_raises_value_error_on_invalid(target: str) -> None:
         """Parsing a target that fails validation raises ``ValueError``."""
-        with u.Tests.raises(ValueError, match="Invalid gRPC target"):
-            u.Grpc.parse_target(target)
+        with tests.u.Tests.raises(ValueError, match="Invalid gRPC target"):
+            tests.u.Grpc.parse_target(target)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -84,10 +85,10 @@ class TestsFlextGrpcTypesUnit:
     )
     def test_parse_target_succeeds_iff_validate_target_true(target: str) -> None:
         """Invariant: ``parse_target`` returns cleanly iff validation passes."""
-        is_valid = u.Grpc.validate_target(target)
+        is_valid = tests.u.Grpc.validate_target(target)
         if is_valid:
-            host, port = u.Grpc.parse_target(target)
-            tm.that(f"{host}:{port}", eq=target)
+            host, port = tests.u.Grpc.parse_target(target)
+            tests.tm.that(f"{host}:{port}", eq=target)
         else:
-            with u.Tests.raises(ValueError, match="Invalid gRPC target"):
-                u.Grpc.parse_target(target)
+            with tests.u.Tests.raises(ValueError, match="Invalid gRPC target"):
+                tests.u.Grpc.parse_target(target)

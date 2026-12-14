@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from flext_cli import cli
 
-from examples import c
-from flext_grpc import FlextGrpc, FlextGrpcConstants, FlextGrpcSettings
+import examples
+import flext_grpc
 
 
 class ExamplesFlextGrpcBasicUsage:
@@ -22,9 +22,9 @@ class ExamplesFlextGrpcBasicUsage:
 
     def __init__(self) -> None:
         """Initialize with facade."""
-        self._grpc = FlextGrpc()
-        self._constants = FlextGrpcConstants
-        self._settings_cls = FlextGrpcSettings
+        self._grpc = flext_grpc.FlextGrpc()
+        self._constants = flext_grpc.FlextGrpcConstants
+        self._settings_cls = flext_grpc.FlextGrpcSettings
 
     @staticmethod
     def _emit(message: str) -> None:
@@ -111,7 +111,7 @@ class ExamplesFlextGrpcBasicUsage:
                 call_result = grpc.make_call(
                     connected_client,
                     "GetServerInfo",
-                    {c.ContextKey.REQUEST_ID: "12345"},
+                    {examples.c.ContextKey.REQUEST_ID: "12345"},
                 )
                 if call_result.success:
                     self._emit(f"Call result: {call_result.value}")

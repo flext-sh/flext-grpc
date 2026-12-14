@@ -11,7 +11,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, tm
+import tests
+from tests import c
 
 Grpc = c.Grpc
 
@@ -34,18 +35,18 @@ class TestsFlextGrpcConstantsUnit:
     )
     def test_published_constant_values(name: str, expected: str | int) -> None:
         """Each published constant exposes its contracted value."""
-        tm.that(getattr(Grpc, name), eq=expected)
+        tests.tm.that(getattr(Grpc, name), eq=expected)
 
     @staticmethod
     def test_port_bounds_are_ordered() -> None:
         """The core port bounds stay strictly ordered through the facade MRO."""
-        tm.that(c.MIN_PORT < c.MAX_PORT, truth=True)
+        tests.tm.that(c.MIN_PORT < c.MAX_PORT, truth=True)
 
     @staticmethod
     def test_default_grpc_port_within_valid_port_range() -> None:
         """The default port is a valid TCP port within the declared range."""
-        tm.that(c.MIN_PORT <= Grpc.NETWORK_DEFAULT_GRPC_PORT, truth=True)
-        tm.that(Grpc.NETWORK_DEFAULT_GRPC_PORT <= c.MAX_PORT, truth=True)
+        tests.tm.that(c.MIN_PORT <= Grpc.NETWORK_DEFAULT_GRPC_PORT, truth=True)
+        tests.tm.that(Grpc.NETWORK_DEFAULT_GRPC_PORT <= c.MAX_PORT, truth=True)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -54,7 +55,7 @@ class TestsFlextGrpcConstantsUnit:
     )
     def test_host_pattern_accepts_valid_hosts(host: str) -> None:
         """The compiled host pattern matches syntactically valid hosts."""
-        tm.that(Grpc.NETWORK_HOST_RE.match(host), none=False)
+        tests.tm.that(Grpc.NETWORK_HOST_RE.match(host), none=False)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -63,7 +64,7 @@ class TestsFlextGrpcConstantsUnit:
     )
     def test_host_pattern_rejects_invalid_hosts(host: str) -> None:
         """The compiled host pattern rejects hosts with illegal characters."""
-        tm.that(Grpc.NETWORK_HOST_RE.match(host), none=True)
+        tests.tm.that(Grpc.NETWORK_HOST_RE.match(host), none=True)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -75,13 +76,13 @@ class TestsFlextGrpcConstantsUnit:
         expected_group: str,
     ) -> None:
         """The version pattern extracts the semantic version, case-insensitively."""
-        match = tm.not_none(Grpc.VALIDATION_VERSION_RE.search(text))
-        tm.that(match.group(1), eq=expected_group)
+        match = tests.tm.not_none(Grpc.VALIDATION_VERSION_RE.search(text))
+        tests.tm.that(match.group(1), eq=expected_group)
 
     @staticmethod
     def test_version_pattern_returns_none_without_version() -> None:
         """The version pattern yields no match when no version is present."""
-        tm.that(Grpc.VALIDATION_VERSION_RE.search("no digits here"), none=True)
+        tests.tm.that(Grpc.VALIDATION_VERSION_RE.search("no digits here"), none=True)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -99,8 +100,8 @@ class TestsFlextGrpcConstantsUnit:
     )
     def test_enum_members_expose_string_values(member: str, value: str) -> None:
         """Each StrEnum member equals its contracted string value."""
-        tm.that(member, eq=value)
-        tm.that(member, is_=str)
+        tests.tm.that(member, eq=value)
+        tests.tm.that(member, is_=str)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -118,8 +119,8 @@ class TestsFlextGrpcConstantsUnit:
         """Each published frozenset equals the value set of its source enum."""
         collection = getattr(Grpc, frozenset_attr)
         enum = getattr(Grpc, enum_attr)
-        tm.that(collection, is_=frozenset)
-        tm.that(collection, eq={member.value for member in enum})
+        tests.tm.that(collection, is_=frozenset)
+        tests.tm.that(collection, eq={member.value for member in enum})
 
     @staticmethod
     def test_enum_values_are_unique() -> None:
@@ -127,4 +128,4 @@ class TestsFlextGrpcConstantsUnit:
         for enum_name in ("ChannelState", "ServerState", "ServiceMethod"):
             enum = getattr(Grpc, enum_name)
             values = [member.value for member in enum]
-            tm.that(len(values), eq=len(set(values)))
+            tests.tm.that(len(values), eq=len(set(values)))

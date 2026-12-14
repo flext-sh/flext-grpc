@@ -12,7 +12,8 @@ from typing import Annotated, Self
 
 from flext_cli import FlextCliModels
 
-from flext_grpc import c, p, r, t
+import flext_grpc
+from flext_grpc import c, p, t
 
 
 class FlextGrpcModelsChannel:
@@ -52,7 +53,7 @@ class FlextGrpcModelsChannel:
                 Result wrapping the updated entity copy.
 
             """
-            return r[Self].create_from_callable(
+            return flext_grpc.r[Self].create_from_callable(
                 lambda: self.model_copy(update=kwargs),
             )
 
@@ -96,10 +97,10 @@ class FlextGrpcModelsChannel:
                 current not in allowed_transitions
                 or target not in allowed_transitions[current]
             ):
-                return r[FlextGrpcModelsChannel.StateTransition].fail(
+                return flext_grpc.r[FlextGrpcModelsChannel.StateTransition].fail(
                     f"Invalid transition from {current} to {target}",
                 )
-            return r[FlextGrpcModelsChannel.StateTransition].ok(
+            return flext_grpc.r[FlextGrpcModelsChannel.StateTransition].ok(
                 FlextGrpcModelsChannel.StateTransition(state=target),
             )
 
@@ -214,7 +215,7 @@ class FlextGrpcModelsChannel:
                 The resulting ``p.Result[Self]``.
 
             """
-            return r[Self].ok(
+            return flext_grpc.r[Self].ok(
                 self.model_copy(update={"state": c.Grpc.ChannelState.IDLE}),
             )
 
@@ -254,8 +255,8 @@ class FlextGrpcModelsChannel:
 
             """
             if not self.target.strip():
-                return r[bool].fail("Channel target cannot be empty")
-            return r[bool].ok(value=True)
+                return flext_grpc.r[bool].fail("Channel target cannot be empty")
+            return flext_grpc.r[bool].ok(value=True)
 
 
 __all__: list[str] = ["FlextGrpcModelsChannel"]

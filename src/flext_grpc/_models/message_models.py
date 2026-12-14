@@ -9,11 +9,15 @@ from __future__ import annotations
 from collections.abc import Mapping
 from datetime import datetime
 from types import MappingProxyType
-from typing import Annotated, Self
+from typing import TYPE_CHECKING, Annotated
 
 from flext_cli import FlextCliModels
 
-from flext_grpc import c, t
+import flext_grpc
+from flext_grpc import t
+
+if TYPE_CHECKING:
+    from typing import Self
 
 
 class FlextGrpcModelsMessage:
@@ -136,7 +140,7 @@ class FlextGrpcModelsMessage:
             ) -> t.JsonValue | None:
                 if value is None:
                     return ""
-                if isinstance(value, c.PRIMITIVES_TYPES):
+                if isinstance(value, flext_grpc.c.PRIMITIVES_TYPES):
                     return value
                 return str(value)
 

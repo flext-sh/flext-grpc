@@ -15,10 +15,16 @@ import time
 from collections.abc import Callable, Mapping
 from functools import partial
 from types import MappingProxyType
-from typing import Final, NoReturn
+from typing import TYPE_CHECKING, Final
 
-from examples import p, r, t, u
-from flext_grpc import FlextGrpcConstants, FlextGrpcErrors
+import examples
+import flext_grpc
+from examples import p, t, u
+from flext_grpc import FlextGrpcErrors
+
+if TYPE_CHECKING:
+    from typing import NoReturn
+
 
 logger = u.fetch_logger(__name__)
 
@@ -44,10 +50,10 @@ def validate_user_input(username: str, email: str) -> p.Result[t.Grpc.Headers]:
             _raise_username_error()
         if not email or "@" not in email:
             _raise_email_error()
-        return r[t.Grpc.Headers].ok({"username": username, "email": email})
+        return examples.r[t.Grpc.Headers].ok({"username": username, "email": email})
     except FlextGrpcErrors.ValidationError as e:
         logger.exception("Validation failed", field=e.field or "", error=str(e))
-        return r[t.Grpc.Headers].fail(f"Validation error: {e}", exception=e)
+        return examples.r[t.Grpc.Headers].fail(f"Validation error: {e}", exception=e)
 
 
 def create_server_config(port: int, workers: int) -> p.Result[t.Grpc.ConfigDict]:
@@ -76,14 +82,16 @@ def create_server_config(port: int, workers: int) -> p.Result[t.Grpc.ConfigDict]
     try:
         _validate_config()
         settings: t.Grpc.ConfigDict = {
-            "host": FlextGrpcConstants.Grpc.NETWORK_DEFAULT_HOST,
+            "host": flext_grpc.FlextGrpcConstants.Grpc.NETWORK_DEFAULT_HOST,
             "port": port,
             "max_workers": workers,
         }
-        return r[t.Grpc.ConfigDict].ok(settings)
+        return examples.r[t.Grpc.ConfigDict].ok(settings)
     except FlextGrpcErrors.ConfigurationError as e:
         logger.exception("Configuration error", key=e.config_key or "", error=str(e))
-        return r[t.Grpc.ConfigDict].fail(f"Configuration error: {e}", exception=e)
+        return examples.r[t.Grpc.ConfigDict].fail(
+            f"Configuration error: {e}", exception=e
+        )
 
 
 def _simulate_failure(
@@ -112,7 +120,7 @@ def _simulate_failure(
         _raise()
     except error_type as e:
         logger.exception(log_message, error=str(e))
-        return r[str].fail(f"{failure_label}: {e}", exception=e)
+        return examples.r[str].fail(f"{failure_label}: {e}", exception=e)
 
 
 _simulated_failures: Final[Mapping[str, Callable[[], p.Result[str]]]] = (
@@ -152,14 +160,18 @@ def comprehensive_error_handling_pipeline() -> p.Result[str]:
     logger.info("Starting comprehensive error handling pipeline")
     validation_result = validate_user_input("john_doe", "john@example.com")
     if validation_result.failure:
-        return r[str].fail(f"Pipeline failed at validation: {validation_result.error}")
+        return examples.r[str].fail(
+            f"Pipeline failed at validation: {validation_result.error}"
+        )
     logger.info("✅ User input validation passed")
     config_result = create_server_config(
-        FlextGrpcConstants.Grpc.NETWORK_DEFAULT_GRPC_PORT,
+        flext_grpc.FlextGrpcConstants.Grpc.NETWORK_DEFAULT_GRPC_PORT,
         4,
     )
     if config_result.failure:
-        return r[str].fail(f"Pipeline failed at configuration: {config_result.error}")
+        return examples.r[str].fail(
+            f"Pipeline failed at configuration: {config_result.error}"
+        )
     logger.info("✅ Server configuration created")
     scenarios = list(_simulated_failures.items())
     for scenario_name, scenario_func in scenarios:
@@ -170,7 +182,7 @@ def comprehensive_error_handling_pipeline() -> p.Result[str]:
                 scenario_name,
                 result.error,
             )
-    return r[str].ok("Pipeline completed with graceful error handling")
+    return examples.r[str].ok("Pipeline completed with graceful error handling")
 
 
 def error_recovery_patterns() -> p.Result[str]:
@@ -196,18 +208,18 @@ def error_recovery_patterns() -> p.Result[str]:
         last_attempt = 2
         if attempt == last_attempt:
             logger.error("❌ All connection attempts failed")
-            return r[str].fail("Connection recovery failed after 3 attempts")
+            return examples.r[str].fail("Connection recovery failed after 3 attempts")
     primary_config_result = create_server_config(-1, 4)
     if primary_config_result.failure:
         logger.warning("Invalid primary settings rejected; trying corrected settings")
         corrected_config_result = create_server_config(
-            FlextGrpcConstants.Grpc.NETWORK_DEFAULT_GRPC_PORT,
+            flext_grpc.FlextGrpcConstants.Grpc.NETWORK_DEFAULT_GRPC_PORT,
             2,
         )
         if corrected_config_result.success:
             logger.info("✅ Corrected configuration successful")
-            return r[str].ok("Recovery successful with corrected settings")
-    return r[str].fail("All recovery attempts failed")
+            return examples.r[str].ok("Recovery successful with corrected settings")
+    return examples.r[str].fail("All recovery attempts failed")
 
 
 def demonstrate_error_context() -> None:
@@ -255,10 +267,10 @@ def error_handling() -> p.Result[str]:
         error_condition = True
         if error_condition:
             _raise_timeout()
-        return r[str].ok("operation completed")
+        return examples.r[str].ok("operation completed")
     except FlextGrpcErrors.GrpcTimeoutError as e:
         logger.exception("timeout occurred", error=str(e))
-        return r[str].fail(f"error: {e}", exception=e)
+        return examples.r[str].fail(f"error: {e}", exception=e)
 
 
 def main() -> None:

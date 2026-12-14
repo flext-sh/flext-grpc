@@ -15,7 +15,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from tests import c, p, tm, u
+import tests
+from tests import c, p, u
 
 
 class TestsFlextGrpcUtilitiesUnit:
@@ -31,8 +32,8 @@ class TestsFlextGrpcUtilitiesUnit:
         # not a bare-instantiable object (FlextUtilitiesLogging now requires name);
         # assert the real contract — the Grpc namespace + its static helpers exist.
         """The utilities facade exposes a usable ``Grpc`` helper namespace."""
-        tm.that(u.Grpc, none=False)
-        tm.ok(callable(u.Grpc.parse_address))
+        tests.tm.that(u.Grpc, none=False)
+        tests.tm.ok(callable(u.Grpc.parse_address))
 
     # ------------------------------------------------------------------
     # parse_address / parse_target
@@ -54,14 +55,14 @@ class TestsFlextGrpcUtilitiesUnit:
     ) -> None:
         """A valid address parses into a (host, int-port) pair."""
         host, port = u.Grpc.parse_address(address)
-        tm.that(host, eq=expected_host)
-        tm.that(port, eq=expected_port)
-        tm.that(port, is_=int)
+        tests.tm.that(host, eq=expected_host)
+        tests.tm.that(port, eq=expected_port)
+        tests.tm.that(port, is_=int)
 
     @staticmethod
     def test_parse_address_matches_parse_target() -> None:
         """parse_address and parse_target agree on the same valid input."""
-        tm.that(
+        tests.tm.that(
             u.Grpc.parse_address("localhost:50051"),
             eq=u.Grpc.parse_target("localhost:50051"),
         )
@@ -80,7 +81,7 @@ class TestsFlextGrpcUtilitiesUnit:
     def test_format_then_parse_is_round_trip() -> None:
         """format_address and parse_address are inverse operations."""
         formatted = u.Grpc.format_address("localhost", 50051)
-        tm.that(u.Grpc.parse_address(formatted), eq=("localhost", 50051))
+        tests.tm.that(u.Grpc.parse_address(formatted), eq=("localhost", 50051))
 
     # ------------------------------------------------------------------
     # validate_target
@@ -107,7 +108,7 @@ class TestsFlextGrpcUtilitiesUnit:
         expected: bool,
     ) -> None:
         """validate_target accepts only well-formed host:port strings."""
-        tm.that(u.Grpc.validate_target(target), eq=expected)
+        tests.tm.that(u.Grpc.validate_target(target), eq=expected)
 
     # ------------------------------------------------------------------
     # validate_port / validate_host
@@ -131,7 +132,7 @@ class TestsFlextGrpcUtilitiesUnit:
         expected: bool,
     ) -> None:
         """Ports are valid only within the inclusive 1..65535 range."""
-        tm.that(u.Grpc.validate_port(port), eq=expected)
+        tests.tm.that(u.Grpc.validate_port(port), eq=expected)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -140,7 +141,7 @@ class TestsFlextGrpcUtilitiesUnit:
     )
     def test_validate_host_requires_non_blank(host: str, *, expected: bool) -> None:
         """A host is valid only when it is non-empty after stripping."""
-        tm.that(u.Grpc.validate_host(host), eq=expected)
+        tests.tm.that(u.Grpc.validate_host(host), eq=expected)
 
     # ------------------------------------------------------------------
     # format_address
@@ -149,7 +150,7 @@ class TestsFlextGrpcUtilitiesUnit:
     @staticmethod
     def test_format_address_joins_host_and_port() -> None:
         """format_address renders the canonical host:port form."""
-        tm.that(u.Grpc.format_address("localhost", 50051), eq="localhost:50051")
+        tests.tm.that(u.Grpc.format_address("localhost", 50051), eq="localhost:50051")
 
     # ------------------------------------------------------------------
     # channel_state_name / server_state_name
@@ -175,7 +176,7 @@ class TestsFlextGrpcUtilitiesUnit:
         expected: str,
     ) -> None:
         """Known states normalize to lowercase; others map to unknown."""
-        tm.that(normalizer(state), eq=expected)
+        tests.tm.that(normalizer(state), eq=expected)
 
     # ------------------------------------------------------------------
     # system_info
@@ -185,8 +186,8 @@ class TestsFlextGrpcUtilitiesUnit:
     def test_system_info_exposes_network_defaults_and_states() -> None:
         """system_info returns the documented public configuration mapping."""
         info = u.Grpc.system_info()
-        tm.that(info, is_=dict)
-        tm.that(
+        tests.tm.that(info, is_=dict)
+        tests.tm.that(
             info,
             keys=[
                 "default_host",
@@ -197,8 +198,8 @@ class TestsFlextGrpcUtilitiesUnit:
                 "server_states",
             ],
         )
-        tm.that(info["min_port"], eq=1)
-        tm.that(info["max_port"], eq=65535)
+        tests.tm.that(info["min_port"], eq=1)
+        tests.tm.that(info["max_port"], eq=65535)
 
     # ------------------------------------------------------------------
     # Entity factories — success paths (r[T] outcomes + public state)
@@ -207,46 +208,54 @@ class TestsFlextGrpcUtilitiesUnit:
     @staticmethod
     def test_create_channel_entity_carries_target() -> None:
         """A created channel entity exposes the requested target."""
-        channel: p.Grpc.Channel = tm.ok(u.Grpc.create_channel_entity("localhost:50051"))
-        tm.that(channel.target, eq="localhost:50051")
+        channel: p.Grpc.Channel = tests.tm.ok(
+            u.Grpc.create_channel_entity("localhost:50051")
+        )
+        tests.tm.that(channel.target, eq="localhost:50051")
 
     @staticmethod
     def test_create_client_entity_wraps_channel_with_target() -> None:
         """A created client entity is backed by a channel on the same target."""
-        client: p.Grpc.Client = tm.ok(u.Grpc.create_client_entity("localhost:50051"))
-        channel = tm.not_none(client.channel)
-        tm.that(channel.target, eq="localhost:50051")
+        client: p.Grpc.Client = tests.tm.ok(
+            u.Grpc.create_client_entity("localhost:50051")
+        )
+        channel = tests.tm.not_none(client.channel)
+        tests.tm.that(channel.target, eq="localhost:50051")
 
     @staticmethod
     def test_create_server_entity_carries_host_and_port() -> None:
         """A created server entity exposes the requested host and port."""
-        server: p.Grpc.Server = tm.ok(u.Grpc.create_server_entity("localhost", 50051))
-        tm.that(server.host, eq="localhost")
-        tm.that(server.port, eq=50051)
+        server: p.Grpc.Server = tests.tm.ok(
+            u.Grpc.create_server_entity("localhost", 50051)
+        )
+        tests.tm.that(server.host, eq="localhost")
+        tests.tm.that(server.port, eq=50051)
 
     @staticmethod
     def test_create_service_entity_defaults_to_minimal_method_set() -> None:
         """A service created without methods gets a minimal valid method set."""
-        service: p.Grpc.Service = tm.ok(u.Grpc.create_service_entity("TestService"))
-        tm.that(service.name, eq="TestService")
-        tm.that(service.methods, empty=False)
+        service: p.Grpc.Service = tests.tm.ok(
+            u.Grpc.create_service_entity("TestService")
+        )
+        tests.tm.that(service.name, eq="TestService")
+        tests.tm.that(service.methods, empty=False)
 
     @staticmethod
     def test_create_service_entity_preserves_supplied_methods() -> None:
         """Explicit methods are preserved on the created service entity."""
-        service: p.Grpc.Service = tm.ok(
+        service: p.Grpc.Service = tests.tm.ok(
             u.Grpc.create_service_entity("Svc", methods=["A", "B"]),
         )
-        tm.that(service.methods, eq=["A", "B"])
+        tests.tm.that(service.methods, eq=["A", "B"])
 
     @staticmethod
     def test_create_stream_entity_carries_method_and_type() -> None:
         """A created stream entity exposes its method name and stream type."""
-        stream: p.Grpc.GrpcStream = tm.ok(
+        stream: p.Grpc.GrpcStream = tests.tm.ok(
             u.Grpc.create_stream_entity("test_method", "unary"),
         )
-        tm.that(stream.method_name, eq="test_method")
-        tm.that(stream.stream_type, eq="unary")
+        tests.tm.that(stream.method_name, eq="test_method")
+        tests.tm.that(stream.stream_type, eq="unary")
 
     # ------------------------------------------------------------------
     # Entity factories — error paths
@@ -258,7 +267,7 @@ class TestsFlextGrpcUtilitiesUnit:
         bad_port: int,
     ) -> None:
         """An out-of-range port yields a failed result (not an invented entity)."""
-        tm.fail(u.Grpc.create_server_entity("localhost", bad_port))
+        tests.tm.fail(u.Grpc.create_server_entity("localhost", bad_port))
 
     @staticmethod
     def test_create_stream_entity_rejects_unknown_stream_type() -> None:

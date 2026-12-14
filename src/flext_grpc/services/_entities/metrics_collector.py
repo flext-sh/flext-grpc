@@ -8,8 +8,13 @@ from __future__ import annotations
 
 import threading
 from collections.abc import MutableMapping
+from typing import TYPE_CHECKING
 
-from flext_grpc import m, p, t, u
+import flext_grpc
+from flext_grpc import t
+
+if TYPE_CHECKING:
+    from flext_grpc import p
 
 
 class FlextGrpcMetricsCollectorImpl:
@@ -18,7 +23,7 @@ class FlextGrpcMetricsCollectorImpl:
     def __init__(self) -> None:
         """Initialize metrics collector with thread-safe storage."""
         super().__init__()
-        self._metrics = m.Grpc.Payload(values={})
+        self._metrics = flext_grpc.m.Grpc.Payload(values={})
         self._lock = threading.RLock()
 
     def all_metrics(self) -> p.Grpc.Payload:
@@ -30,7 +35,7 @@ class FlextGrpcMetricsCollectorImpl:
         """
         with self._lock:
             vals = self._metrics.values
-            return m.Grpc.Payload(values=dict(vals))
+            return flext_grpc.m.Grpc.Payload(values=dict(vals))
 
     def metric(self, key: str) -> t.JsonValue | None:
         """Retrieve one metric by key in a thread-safe manner.
@@ -59,17 +64,17 @@ class FlextGrpcMetricsCollectorImpl:
         def _normalize_value(val: t.JsonValue | None) -> t.JsonValue | None:
             if val is None:
                 return ""
-            if u.primitive(val):
+            if flext_grpc.u.primitive(val):
                 return val
             return str(val)
 
         with self._lock:
-            normalized = m.Grpc.Payload(values={key: value})
+            normalized = flext_grpc.m.Grpc.Payload(values={key: value})
             json_val = _normalize_value(normalized.values[key])
             existing = self._metrics.values
             updated_values: MutableMapping[str, t.JsonValue | None] = dict(existing)
             updated_values[key] = json_val
-            self._metrics = m.Grpc.Payload(values=updated_values)
+            self._metrics = flext_grpc.m.Grpc.Payload(values=updated_values)
 
 
 __all__: list[str] = ["FlextGrpcMetricsCollectorImpl"]
