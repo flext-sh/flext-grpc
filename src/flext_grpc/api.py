@@ -9,6 +9,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from flext_grpc.services import (
     FlextGrpcApiRuntime,
     FlextGrpcClient,
@@ -35,7 +37,23 @@ class FlextGrpc(
     """
 
 
-grpc: FlextGrpc = FlextGrpc.fetch_global()
-"""Shared FlextGrpc facade instance."""
+if TYPE_CHECKING:
+    grpc: FlextGrpc
+
+
+def __getattr__(name: str) -> FlextGrpc:
+    """Resolve the grpc singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "grpc":
+        return FlextGrpc.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextGrpc", "grpc"]

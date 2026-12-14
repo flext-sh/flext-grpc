@@ -10,7 +10,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 from flext_core import FlextSettings, m
 from pydantic_settings import SettingsConfigDict
@@ -52,7 +52,23 @@ class FlextGrpcSettings(FlextSettings):
     )
 
 
-settings: FlextGrpcSettings = FlextGrpcSettings.fetch_global()
-"""Pre-instantiated project settings singleton — ``from flext_grpc import settings``."""
+if TYPE_CHECKING:
+    settings: FlextGrpcSettings
+
+
+def __getattr__(name: str) -> FlextGrpcSettings:
+    """Resolve the settings singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "settings":
+        return FlextGrpcSettings.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextGrpcSettings", "settings"]

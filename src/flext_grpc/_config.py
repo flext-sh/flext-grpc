@@ -10,7 +10,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 from flext_core import FlextConfig
 from pydantic import Field
@@ -29,7 +29,23 @@ class FlextGrpcConfig(FlextConfig):
     ] = FlextGrpcModelsConfigNamespace.GrpcNamespace()
 
 
-config: FlextGrpcConfig = FlextGrpcConfig.fetch_global()
-"""Pre-instantiated frozen config singleton — ``from flext_grpc import config``."""
+if TYPE_CHECKING:
+    config: FlextGrpcConfig
+
+
+def __getattr__(name: str) -> FlextGrpcConfig:
+    """Resolve the config singleton only when it is read.
+
+    Returns:
+        The validated process-wide singleton.
+
+    Raises:
+        AttributeError: For any other name.
+
+    """
+    if name == "config":
+        return FlextGrpcConfig.fetch_global()
+    raise AttributeError(name)
+
 
 __all__: list[str] = ["FlextGrpcConfig", "config"]
