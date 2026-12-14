@@ -101,7 +101,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
         ))
 
     @classmethod
-    def python_method_name(cls, rpc_name: str) -> str:
+    def _python_method_name(cls, rpc_name: str) -> str:
         """Project one wire RPC name onto its Python method name.
 
         Args:
@@ -376,7 +376,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
         return tuple(
             (
                 method.name,
-                cls.python_method_name(method.name),
+                cls._python_method_name(method.name),
                 cls._message_name(method.input_type),
                 cls._message_name(method.output_type),
                 method.client_streaming,

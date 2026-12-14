@@ -124,7 +124,7 @@ class FlextGrpcUtilitiesGrpcRuntime:
             return grpc_server
 
     @staticmethod
-    def resolve_runtime() -> p.Result[p.Grpc.GrpcRuntime]:
+    def _resolve_runtime() -> p.Result[p.Grpc.GrpcRuntime]:
         """Adapt the grpc runtime through the typed adapter boundary.
 
         Returns:
@@ -136,7 +136,7 @@ class FlextGrpcUtilitiesGrpcRuntime:
         )
 
     @staticmethod
-    def runtime_error_message(exception: BaseException | None) -> str:
+    def _runtime_error_message(exception: BaseException | None) -> str:
         """Normalize a runtime exception into a stable public message.
 
         Returns:
@@ -157,7 +157,9 @@ class FlextGrpcUtilitiesGrpcRuntime:
     def runtime_failure_message[TValue](result: p.Result[TValue]) -> str:
         """Return the most useful error message from a grpc runtime result."""
         if result.exception is not None:
-            return FlextGrpcUtilitiesGrpcRuntime.runtime_error_message(result.exception)
+            return FlextGrpcUtilitiesGrpcRuntime._runtime_error_message(
+                result.exception
+            )
         return result.error or "Unknown gRPC error"
 
     @staticmethod
@@ -179,7 +181,7 @@ class FlextGrpcUtilitiesGrpcRuntime:
             The resulting ``p.Result[TValue]``.
 
         """
-        runtime_result = FlextGrpcUtilitiesGrpcRuntime.resolve_runtime()
+        runtime_result = FlextGrpcUtilitiesGrpcRuntime._resolve_runtime()
         if runtime_result.failure:
             return flext_grpc.r[TValue].fail(
                 runtime_result.error or "gRPC runtime unavailable",
@@ -218,7 +220,7 @@ class FlextGrpcUtilitiesGrpcRuntime:
             The resulting ``p.Result[p.Grpc.GrpcChannel]``.
 
         """
-        runtime_result = FlextGrpcUtilitiesGrpcRuntime.resolve_runtime()
+        runtime_result = FlextGrpcUtilitiesGrpcRuntime._resolve_runtime()
         if runtime_result.failure:
             return flext_grpc.r[p.Grpc.GrpcChannel].fail(
                 runtime_result.error or "gRPC runtime unavailable",
@@ -250,7 +252,7 @@ class FlextGrpcUtilitiesGrpcRuntime:
             The resulting ``p.Result[p.Grpc.GrpcServer]``.
 
         """
-        runtime_result = FlextGrpcUtilitiesGrpcRuntime.resolve_runtime()
+        runtime_result = FlextGrpcUtilitiesGrpcRuntime._resolve_runtime()
         if runtime_result.failure:
             return flext_grpc.r[p.Grpc.GrpcServer].fail(
                 runtime_result.error or "gRPC runtime unavailable",
