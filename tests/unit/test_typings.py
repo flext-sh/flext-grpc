@@ -11,15 +11,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
-from tests import c
 
 
 class TestsFlextGrpcTypesUnit:
     """Behavioral contract for the gRPC ``host:port`` target helpers."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "target",
         [
             "localhost:50051",
@@ -33,7 +34,7 @@ class TestsFlextGrpcTypesUnit:
         tests.tm.ok(tests.u.Grpc.validate_target(target))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "target",
         [
             "",
@@ -54,7 +55,7 @@ class TestsFlextGrpcTypesUnit:
         tests.tm.fail(tests.u.Grpc.validate_target(target))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("target", "expected"),
         [
             ("localhost:50051", ("localhost", 50051)),
@@ -69,17 +70,19 @@ class TestsFlextGrpcTypesUnit:
         tests.tm.that(tests.u.Grpc.parse_target(target), eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "target",
         ["invalid", "", "localhost", ":50051", "localhost:99999"],
     )
     def test_parse_target_raises_value_error_on_invalid(target: str) -> None:
         """Parsing a target that fails validation raises ``ValueError``."""
-        with tests.u.Tests.raises(ValueError, match="Invalid gRPC target"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match="Invalid gRPC target"
+        ):
             tests.u.Grpc.parse_target(target)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "target",
         ["localhost:50051", "127.0.0.1:8080", "invalid", "localhost:99999", ""],
     )
@@ -90,5 +93,7 @@ class TestsFlextGrpcTypesUnit:
             host, port = tests.u.Grpc.parse_target(target)
             tests.tm.that(f"{host}:{port}", eq=target)
         else:
-            with tests.u.Tests.raises(ValueError, match="Invalid gRPC target"):
+            with flext_infra.FlextInfraTestRunner.nodes.raises(
+                ValueError, match="Invalid gRPC target"
+            ):
                 tests.u.Grpc.parse_target(target)

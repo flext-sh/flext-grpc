@@ -15,8 +15,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+import flext_infra
+
 import tests
-from tests import c, p, u
+from tests import p, u
 
 
 class TestsFlextGrpcUtilitiesUnit:
@@ -40,7 +42,7 @@ class TestsFlextGrpcUtilitiesUnit:
     # ------------------------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("address", "expected_host", "expected_port"),
         [
             ("localhost:50051", "localhost", 50051),
@@ -68,13 +70,15 @@ class TestsFlextGrpcUtilitiesUnit:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "bad_address",
         ["nocolon", "", "host:", ":50051", "host:notaport", "host:0"],
     )
     def test_parse_address_rejects_invalid_target(bad_address: str) -> None:
         """Parsing an invalid target raises ValueError naming the target."""
-        with u.Tests.raises(ValueError, match="Invalid gRPC target"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match="Invalid gRPC target"
+        ):
             u.Grpc.parse_address(bad_address)
 
     @staticmethod
@@ -88,7 +92,7 @@ class TestsFlextGrpcUtilitiesUnit:
     # ------------------------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("target", "expected"),
         [
             ("localhost:50051", True),
@@ -115,7 +119,7 @@ class TestsFlextGrpcUtilitiesUnit:
     # ------------------------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("port", "expected"),
         [
             (1, True),
@@ -135,7 +139,7 @@ class TestsFlextGrpcUtilitiesUnit:
         tests.tm.that(u.Grpc.validate_port(port), eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("host", "expected"),
         [("localhost", True), ("127.0.0.1", True), ("", False), ("   ", False)],
     )
@@ -157,7 +161,7 @@ class TestsFlextGrpcUtilitiesUnit:
     # ------------------------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("normalizer", "state", "expected"),
         [
             (u.Grpc.channel_state_name, "ready", "ready"),
@@ -262,7 +266,7 @@ class TestsFlextGrpcUtilitiesUnit:
     # ------------------------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize("bad_port", [0, 65536])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("bad_port", [0, 65536])
     def test_create_server_entity_rejects_out_of_range_port(
         bad_port: int,
     ) -> None:
@@ -272,5 +276,7 @@ class TestsFlextGrpcUtilitiesUnit:
     @staticmethod
     def test_create_stream_entity_rejects_unknown_stream_type() -> None:
         """An unsupported stream type raises ValueError from the enum contract."""
-        with u.Tests.raises(ValueError, match="GrpcOperations"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match="GrpcOperations"
+        ):
             u.Grpc.create_stream_entity("m", "server_streaming")

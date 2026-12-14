@@ -11,9 +11,11 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from flext_grpc import FlextGrpcErrors
-from tests import c, e
+from tests import e
 
 
 class TestsFlextGrpcErrors:
@@ -28,12 +30,12 @@ class TestsFlextGrpcErrors:
 
         """
         message = "Base gRPC error occurred"
-        with tests.u.Tests.raises(e.BaseError) as caught:
+        with flext_infra.FlextInfraTestRunner.nodes.raises(e.BaseError) as caught:
             raise FlextGrpcErrors.Error(message)
         tests.tm.that(str(caught.value), has=message)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("factory", "message"),
         [
             (FlextGrpcErrors.Error, "base failure"),
@@ -48,13 +50,13 @@ class TestsFlextGrpcErrors:
         message: str,
     ) -> None:
         """Each error is raisable, an Exception, and echoes its message."""
-        with tests.u.Tests.raises(e.BaseError) as caught:
+        with flext_infra.FlextInfraTestRunner.nodes.raises(e.BaseError) as caught:
             raise factory(message)
         tests.tm.that(caught.value, is_=Exception)
         tests.tm.that(str(caught.value), has=message)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("factory", "semantic_parent"),
         [
             (FlextGrpcErrors.ValidationError, e.ValidationError),
@@ -80,7 +82,9 @@ class TestsFlextGrpcErrors:
 
         """
         message = "channel down"
-        with tests.u.Tests.raises(e.FlextConnectionError) as caught:
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            e.FlextConnectionError
+        ) as caught:
             raise FlextGrpcErrors.GrpcConnectionError(message)
 
         def not_validation_error(value: object) -> bool:
@@ -92,7 +96,9 @@ class TestsFlextGrpcErrors:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize("field", ["username", "データ", None])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "field", ["username", "データ", None]
+    )
     def test_validation_error_exposes_field_state(field: str | None) -> None:
         """ValidationError publishes the field it was constructed with."""
         error = FlextGrpcErrors.ValidationError("Invalid field value", field=field)
@@ -109,7 +115,9 @@ class TestsFlextGrpcErrors:
         tests.tm.that(error.field, none=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("config_key", ["port", "complex_setting", None])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "config_key", ["port", "complex_setting", None]
+    )
     def test_configuration_error_exposes_config_key_state(
         config_key: str | None,
     ) -> None:

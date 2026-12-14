@@ -11,6 +11,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -21,7 +23,7 @@ class TestsFlextGrpcConstantsUnit:
     """Public-contract tests for FlextGrpcConstants."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("name", "expected"),
         [
             ("NETWORK_DEFAULT_HOST", "127.0.0.1"),
@@ -49,7 +51,7 @@ class TestsFlextGrpcConstantsUnit:
         tests.tm.that(Grpc.NETWORK_DEFAULT_GRPC_PORT <= c.MAX_PORT, truth=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "host",
         ["127.0.0.1", "localhost", "grpc-server", "example.com"],
     )
@@ -58,7 +60,7 @@ class TestsFlextGrpcConstantsUnit:
         tests.tm.that(Grpc.NETWORK_HOST_RE.match(host), none=False)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "host",
         ["bad host", "under_score!", "with/slash", "colon:port"],
     )
@@ -67,7 +69,7 @@ class TestsFlextGrpcConstantsUnit:
         tests.tm.that(Grpc.NETWORK_HOST_RE.match(host), none=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("text", "expected_group"),
         [("Version 1.2.3", "1.2.3"), ("version 4.5.6 build", "4.5.6")],
     )
@@ -85,7 +87,7 @@ class TestsFlextGrpcConstantsUnit:
         tests.tm.that(Grpc.VALIDATION_VERSION_RE.search("no digits here"), none=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("member", "value"),
         [
             (Grpc.ChannelState.IDLE, "idle"),
@@ -104,7 +106,7 @@ class TestsFlextGrpcConstantsUnit:
         tests.tm.that(member, is_=str)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("frozenset_attr", "enum_attr"),
         [
             ("CHANNEL_STATES", "ChannelState"),

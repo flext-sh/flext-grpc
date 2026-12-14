@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Final
 
+import flext_infra
+
 import flext_grpc
 import tests
 from tests import c
@@ -72,7 +74,7 @@ class TestsFlextGrpcConfig:
         tests.tm.that(cfg.Grpc.max_workers, eq=5)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("host", "port"),
         [
             ("127.0.0.1", 9090),
@@ -89,17 +91,19 @@ class TestsFlextGrpcConfig:
         tests.tm.that(cfg.Grpc.port, eq=port)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("bad_port", [0, -1, 65536, 70000])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "bad_port", [0, -1, 65536, 70000]
+    )
     def test_out_of_range_port_is_rejected(bad_port: int) -> None:
         """Ports outside 1..65535 fail validation (ValidationError <: ValueError)."""
-        with tests.u.Tests.raises(ValueError, match=r".*"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(ValueError, match=r".*"):
             flext_grpc.FlextGrpcSettings.model_validate({"Grpc": {"port": bad_port}})
 
     @staticmethod
-    @c.Tests.MARK.parametrize("bad_workers", [0, -1])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("bad_workers", [0, -1])
     def test_non_positive_max_workers_is_rejected(bad_workers: int) -> None:
         """max_workers below 1 fails validation."""
-        with tests.u.Tests.raises(ValueError, match=r".*"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(ValueError, match=r".*"):
             flext_grpc.FlextGrpcSettings.model_validate({
                 "Grpc": {"max_workers": bad_workers}
             })
@@ -156,7 +160,9 @@ class TestsFlextGrpcConfig:
         with tests.u.Tests.env_vars_context(
             env_vars={f"{prefix}DEBUG": "not-a-boolean"},
         ):
-            with tests.u.Tests.raises(ValueError, match="debug"):
+            with flext_infra.FlextInfraTestRunner.nodes.raises(
+                ValueError, match="debug"
+            ):
                 flext_grpc.FlextGrpcSettings.reset_for_testing()
             tests.tm.that(
                 flext_grpc.FlextGrpcSettings.fetch_global() is original, eq=True

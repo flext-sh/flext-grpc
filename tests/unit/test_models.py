@@ -10,6 +10,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -80,10 +82,12 @@ class TestsFlextGrpcModelsUnit:
         tests.tm.that(info.average_latency_ms, eq=0.0)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("field", ["total_requests_sent", "error_count"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "field", ["total_requests_sent", "error_count"]
+    )
     def test_stream_info_rejects_negative_counters(field: str) -> None:
         """Non-negative counter constraints reject negative values."""
-        with tests.u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Grpc.StreamInfo.model_validate({
                 "stream_id": "s",
                 "stream_type": "unary",
@@ -125,7 +129,7 @@ class TestsFlextGrpcModelsUnit:
     @staticmethod
     def test_operation_spec_rejects_blank_name() -> None:
         """OperationSpec strips and rejects whitespace-only names."""
-        with tests.u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Grpc.OperationSpec(name="   ", entity_type="server")
 
     @staticmethod
@@ -138,7 +142,7 @@ class TestsFlextGrpcModelsUnit:
         tests.tm.ok(request.valid)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("success", "error", "expected"),
         [
             (True, None, False),
@@ -285,13 +289,13 @@ class TestsFlextGrpcModelsEntities:
     @staticmethod
     def test_service_rejects_empty_name() -> None:
         """Service name validator rejects a blank name."""
-        with tests.u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Grpc.Service(name="", methods=("a",))
 
     @staticmethod
     def test_service_rejects_empty_methods() -> None:
         """Service methods validator rejects an empty method tuple."""
-        with tests.u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Grpc.Service(name="svc", methods=())
 
     @staticmethod
@@ -330,5 +334,5 @@ class TestsFlextGrpcModelsEntities:
     @staticmethod
     def test_grpc_stream_rejects_blank_method_name() -> None:
         """GrpcStream method_name validator rejects whitespace-only names."""
-        with tests.u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Grpc.GrpcStream(method_name="   ")

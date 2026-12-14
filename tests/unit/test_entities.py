@@ -7,11 +7,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
-from tests import c, p, u
+from tests import c, p
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def channel() -> p.Grpc.Channel:
     """Idle channel bound to a concrete target.
 
@@ -27,7 +29,7 @@ def channel() -> p.Grpc.Channel:
     )
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def server() -> p.Grpc.Server:
     """Return a stopped server with no registered services.
 
@@ -120,7 +122,7 @@ class TestsFlextGrpcEntitiesServer:
         tests.tm.fail(entity.validate_business_rules(), has="host cannot be empty")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("port", "max_workers"),
         [(70000, 10), (50051, 0)],
         ids=["out-of-range-port", "zero-workers"],
@@ -130,7 +132,7 @@ class TestsFlextGrpcEntitiesServer:
         max_workers: int,
     ) -> None:
         """Port and worker-count bounds are enforced at construction time."""
-        with u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Grpc.Server(
                 host="localhost",
                 port=port,
@@ -264,7 +266,7 @@ class TestsFlextGrpcEntitiesRelations:
         tests.tm.that(list(service.methods), eq=["m1", "m2"])
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("name", "methods"),
         [("TestService", []), ("", ["m1"]), ("  ", ["m1"]), ("S", [" "])],
         ids=["empty-methods", "empty-name", "blank-name", "blank-method"],
@@ -274,7 +276,7 @@ class TestsFlextGrpcEntitiesRelations:
         methods: list[str],
     ) -> None:
         """Service construction raises on empty/blank name or method entries."""
-        with u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Grpc.Service(name=name, methods=methods, domain_events=[])
 
     @staticmethod
@@ -307,12 +309,14 @@ class TestsFlextGrpcEntitiesRelations:
         tests.tm.that(stream.stream_type, eq="unary")
 
     @staticmethod
-    @c.Tests.MARK.parametrize("method_name", ["", "   "], ids=["empty", "blank"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "method_name", ["", "   "], ids=["empty", "blank"]
+    )
     def test_stream_construction_rejects_empty_method_name(
         method_name: str,
     ) -> None:
         """GrpcStream requires a non-empty method_name."""
-        with u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Grpc.GrpcStream(
                 method_name=method_name,
                 stream_type=c.Grpc.GrpcOperations.UNARY,

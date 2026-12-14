@@ -16,8 +16,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Protocol, get_protocol_members, is_protocol, runtime_checkable
 
+import flext_infra
+
 import tests
-from tests import c, p
+from tests import p
 
 # The protocols under test; each one's members are read from the protocol
 # itself (typing.get_protocol_members), never copied into the test.
@@ -70,7 +72,9 @@ class TestsFlextGrpcProtocolsUnit:
     """Behavioral contract tests for the ``p.Grpc.*`` protocols."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize("protocol_name", _PROTOCOL_NAMES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "protocol_name", _PROTOCOL_NAMES
+    )
     def test_grpc_protocol_is_a_protocol(protocol_name: str) -> None:
         """Each Grpc member is reported as a typing Protocol."""
         protocol = getattr(p.Grpc, protocol_name)
@@ -78,7 +82,9 @@ class TestsFlextGrpcProtocolsUnit:
         tests.tm.ok(is_protocol(protocol))
 
     @staticmethod
-    @c.Tests.MARK.parametrize("protocol_name", _PROTOCOL_NAMES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "protocol_name", _PROTOCOL_NAMES
+    )
     def test_conforming_object_satisfies_protocol(protocol_name: str) -> None:
         """An object exposing all required members passes isinstance."""
         members = _PROTOCOL_CONTRACTS[protocol_name]
@@ -89,7 +95,7 @@ class TestsFlextGrpcProtocolsUnit:
         tests.tm.ok(isinstance(instance, protocol))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("protocol_name", "missing_member"),
         [
             (name, member)
@@ -110,7 +116,9 @@ class TestsFlextGrpcProtocolsUnit:
         tests.tm.fail(isinstance(instance, protocol))
 
     @staticmethod
-    @c.Tests.MARK.parametrize("protocol_name", _PROTOCOL_NAMES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "protocol_name", _PROTOCOL_NAMES
+    )
     def test_unrelated_object_fails_protocol(protocol_name: str) -> None:
         """A plain object with none of the members fails isinstance."""
         protocol = getattr(p.Grpc, protocol_name)
@@ -118,7 +126,9 @@ class TestsFlextGrpcProtocolsUnit:
         tests.tm.fail(isinstance(object(), protocol))
 
     @staticmethod
-    @c.Tests.MARK.parametrize("protocol_name", _PROTOCOL_NAMES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "protocol_name", _PROTOCOL_NAMES
+    )
     def test_protocol_is_runtime_checkable(protocol_name: str) -> None:
         """The protocol supports isinstance without raising (runtime_checkable)."""
         protocol = getattr(p.Grpc, protocol_name)
