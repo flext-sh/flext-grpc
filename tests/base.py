@@ -11,7 +11,8 @@ from typing import override
 
 from flext_tests import FlextTestsServiceBase
 
-from tests import TestsFlextGrpcSettings, m, p
+import tests
+from tests import p
 
 
 class TestsFlextGrpcServiceBase(FlextTestsServiceBase):
@@ -22,7 +23,9 @@ class TestsFlextGrpcServiceBase(FlextTestsServiceBase):
     @classmethod
     @override
     def runtime_bootstrap_options(cls) -> p.RuntimeBootstrapOptions:
-        return m.RuntimeBootstrapOptions(settings_type=TestsFlextGrpcSettings)
+        return tests.m.RuntimeBootstrapOptions(
+            settings_type=tests.TestsFlextGrpcSettings
+        )
 
 
 s = TestsFlextGrpcServiceBase

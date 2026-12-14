@@ -37,9 +37,9 @@ Run from the active workspace root:
 
 ```bash
 make setup
-make check
-make test
-make docs
+ai-hub run -- make check
+ai-hub run -- make test
+ai-hub run -- make docs
 ```
 
 The root `make test` is the test entry point; do not invoke pytest directly or pass ad

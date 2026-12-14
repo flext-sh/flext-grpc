@@ -6,11 +6,17 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from flext_grpc import c, m, p, u
+import flext_grpc
+from flext_grpc import c
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from flext_grpc import p
+
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -58,10 +64,12 @@ class FlextGrpcServiceHandlerImpl:
             The generated ``EchoResponse`` message.
 
         """
-        echo_request = u.Grpc.decode_message(m.Grpc.EchoRequest, request).unwrap()
-        return u.Grpc.encode_message(
-            u.Grpc.method_descriptor(c.Grpc.ServiceMethod.ECHO).output_type,
-            m.Grpc.EchoResponse(
+        echo_request = flext_grpc.u.Grpc.decode_message(
+            flext_grpc.m.Grpc.EchoRequest, request
+        ).unwrap()
+        return flext_grpc.u.Grpc.encode_message(
+            flext_grpc.u.Grpc.method_descriptor(c.Grpc.ServiceMethod.ECHO).output_type,
+            flext_grpc.m.Grpc.EchoResponse(
                 message=echo_request.message,
                 server_id=self._server_id,
             ),
@@ -82,13 +90,15 @@ class FlextGrpcServiceHandlerImpl:
             The generated ``HealthResponse`` message.
 
         """
-        health_request = u.Grpc.decode_message(
-            m.Grpc.HealthRequest,
+        health_request = flext_grpc.u.Grpc.decode_message(
+            flext_grpc.m.Grpc.HealthRequest,
             request,
         ).unwrap()
-        return u.Grpc.encode_message(
-            u.Grpc.method_descriptor(c.Grpc.ServiceMethod.HEALTH_CHECK).output_type,
-            m.Grpc.HealthResponse(
+        return flext_grpc.u.Grpc.encode_message(
+            flext_grpc.u.Grpc.method_descriptor(
+                c.Grpc.ServiceMethod.HEALTH_CHECK
+            ).output_type,
+            flext_grpc.m.Grpc.HealthResponse(
                 status=c.Grpc.ServingStatus.SERVING.value,
                 message=health_request.service,
             ),

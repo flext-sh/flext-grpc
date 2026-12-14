@@ -18,10 +18,10 @@ use `make help` for the verbs available on this branch.
 
 ```bash
 make setup
-make lints
-make check
-make tests
-make build
+ai-hub run -- make lints
+ai-hub run -- make check
+ai-hub run -- make tests
+ai-hub run -- make build
 ```
 
 Local checks from the current workspace root converge generation and formatting before

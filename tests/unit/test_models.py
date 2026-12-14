@@ -10,7 +10,10 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, m, tm, u
+import flext_infra
+
+import tests
+from tests import c
 
 
 class TestsFlextGrpcModelsUnit:
@@ -23,32 +26,34 @@ class TestsFlextGrpcModelsUnit:
     @staticmethod
     def test_echo_request_exposes_message() -> None:
         """EchoRequest carries the provided message on its public field."""
-        request = m.Grpc.EchoRequest(message="ping")
+        request = tests.m.Grpc.EchoRequest(message="ping")
 
-        tm.that(request.message, eq="ping")
+        tests.tm.that(request.message, eq="ping")
 
     @staticmethod
     def test_echo_response_defaults_server_id_and_message() -> None:
         """EchoResponse defaults server_id to empty and keeps the message."""
-        response = m.Grpc.EchoResponse(message="pong")
+        response = tests.m.Grpc.EchoResponse(message="pong")
 
-        tm.that(response.message, eq="pong")
-        tm.that(response.server_id, eq="")
+        tests.tm.that(response.message, eq="pong")
+        tests.tm.that(response.server_id, eq="")
 
     @staticmethod
     def test_health_response_defaults_message_empty() -> None:
         """HealthResponse requires status and defaults message to empty."""
-        response = m.Grpc.HealthResponse(status="SERVING")
+        response = tests.m.Grpc.HealthResponse(status="SERVING")
 
-        tm.that(response.status, eq="SERVING")
-        tm.that(response.message, eq="")
+        tests.tm.that(response.status, eq="SERVING")
+        tests.tm.that(response.message, eq="")
 
     @staticmethod
     def test_value_model_is_immutable() -> None:
         """Value models are frozen: assigning a field raises ValidationError."""
-        request = m.Grpc.EchoRequest(message="x")
+        request = tests.m.Grpc.EchoRequest(message="x")
 
-        tm.rejects_assignment(request, "message", "y", expected=m.ValidationError)
+        tests.tm.rejects_assignment(
+            request, "message", "y", expected=tests.m.ValidationError
+        )
 
     # ------------------------------------------------------------------
     # StreamInfo: validation via model_validate and numeric constraints
@@ -57,31 +62,33 @@ class TestsFlextGrpcModelsUnit:
     @staticmethod
     def test_stream_info_model_validate_populates_fields() -> None:
         """StreamInfo.model_validate maps the input payload onto public fields."""
-        info = m.Grpc.StreamInfo.model_validate({
+        info = tests.m.Grpc.StreamInfo.model_validate({
             "stream_id": "s1",
             "stream_type": "unary",
             "target": "localhost:50051",
         })
 
-        tm.that(info.stream_id, eq="s1")
-        tm.that(info.stream_type, eq="unary")
-        tm.that(info.target, eq="localhost:50051")
+        tests.tm.that(info.stream_id, eq="s1")
+        tests.tm.that(info.stream_type, eq="unary")
+        tests.tm.that(info.target, eq="localhost:50051")
 
     @staticmethod
     def test_stream_info_defaults_counters_to_zero() -> None:
         """StreamInfo defaults its counters and latency to zero."""
-        info = m.Grpc.StreamInfo(stream_id="s", stream_type="unary", target="t")
+        info = tests.m.Grpc.StreamInfo(stream_id="s", stream_type="unary", target="t")
 
-        tm.that(info.total_requests_sent, eq=0)
-        tm.that(info.error_count, eq=0)
-        tm.that(info.average_latency_ms, eq=0.0)
+        tests.tm.that(info.total_requests_sent, eq=0)
+        tests.tm.that(info.error_count, eq=0)
+        tests.tm.that(info.average_latency_ms, eq=0.0)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("field", ["total_requests_sent", "error_count"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "field", ["total_requests_sent", "error_count"]
+    )
     def test_stream_info_rejects_negative_counters(field: str) -> None:
         """Non-negative counter constraints reject negative values."""
-        with u.Tests.raises(m.ValidationError):
-            m.Grpc.StreamInfo.model_validate({
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
+            tests.m.Grpc.StreamInfo.model_validate({
                 "stream_id": "s",
                 "stream_type": "unary",
                 "target": "t",
@@ -95,25 +102,25 @@ class TestsFlextGrpcModelsUnit:
     @staticmethod
     def test_client_config_uses_provided_target_and_timeout() -> None:
         """ClientConfig stores the target and timeout it is given."""
-        config = m.Grpc.ClientConfig(target="127.0.0.1:50051", timeout=30.0)
+        config = tests.m.Grpc.ClientConfig(target="127.0.0.1:50051", timeout=30.0)
 
-        tm.that(config.target, eq="127.0.0.1:50051")
-        tm.that(config.timeout, eq=30.0)
+        tests.tm.that(config.target, eq="127.0.0.1:50051")
+        tests.tm.that(config.timeout, eq=30.0)
 
     @staticmethod
     def test_client_config_applies_defaults() -> None:
         """ClientConfig exposes a concrete default target endpoint."""
-        config = m.Grpc.ClientConfig()
+        config = tests.m.Grpc.ClientConfig()
 
-        tm.that(config.target, eq="127.0.0.1:50051")
+        tests.tm.that(config.target, eq="127.0.0.1:50051")
 
     @staticmethod
     def test_channel_config_defaults_options_to_none() -> None:
         """ChannelConfig keeps the address and defaults options to None."""
-        config = m.Grpc.ChannelConfig(address="localhost:50051")
+        config = tests.m.Grpc.ChannelConfig(address="localhost:50051")
 
-        tm.that(config.address, eq="localhost:50051")
-        tm.that(config.options, eq=None)
+        tests.tm.that(config.address, eq="localhost:50051")
+        tests.tm.that(config.options, eq=None)
 
     # ------------------------------------------------------------------
     # OperationSpec / Request / Response: validators and computed fields
@@ -122,20 +129,20 @@ class TestsFlextGrpcModelsUnit:
     @staticmethod
     def test_operation_spec_rejects_blank_name() -> None:
         """OperationSpec strips and rejects whitespace-only names."""
-        with u.Tests.raises(m.ValidationError):
-            m.Grpc.OperationSpec(name="   ", entity_type="server")
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
+            tests.m.Grpc.OperationSpec(name="   ", entity_type="server")
 
     @staticmethod
     def test_request_valid_true_for_named_operation() -> None:
         """Request.valid computed field is True when the operation is named."""
-        request = m.Grpc.Request(
-            operation=m.Grpc.OperationSpec(name="op", entity_type="server"),
+        request = tests.m.Grpc.Request(
+            operation=tests.m.Grpc.OperationSpec(name="op", entity_type="server"),
         )
 
-        tm.ok(request.valid)
+        tests.tm.ok(request.valid)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("success", "error", "expected"),
         [
             (True, None, False),
@@ -151,9 +158,9 @@ class TestsFlextGrpcModelsUnit:
         expected: bool,
     ) -> None:
         """Response.has_error is True on failure or whenever an error is set."""
-        response = m.Grpc.Response(success=success, error=error)
+        response = tests.m.Grpc.Response(success=success, error=error)
 
-        tm.that(response.has_error, eq=expected)
+        tests.tm.that(response.has_error, eq=expected)
 
     # ------------------------------------------------------------------
     # Payload: value normalization contract
@@ -162,12 +169,12 @@ class TestsFlextGrpcModelsUnit:
     @staticmethod
     def test_payload_from_values_normalizes_none_and_complex() -> None:
         """from_values maps None to "" and stringifies non-primitive values."""
-        payload = m.Grpc.Payload.from_values(missing=None, count=1, items=[1, 2])
+        payload = tests.m.Grpc.Payload.from_values(missing=None, count=1, items=[1, 2])
 
         values = dict(payload.values)
-        tm.that(values["missing"], eq="")
-        tm.that(values[c.Aggregation.COUNT], eq=1)
-        tm.that(values["items"], eq="[1, 2]")
+        tests.tm.that(values["missing"], eq="")
+        tests.tm.that(values[c.Aggregation.COUNT], eq=1)
+        tests.tm.that(values["items"], eq="[1, 2]")
 
     # ------------------------------------------------------------------
     # StateMachine: transition returns r[T] with correct outcome
@@ -176,23 +183,23 @@ class TestsFlextGrpcModelsUnit:
     @staticmethod
     def test_state_machine_allows_permitted_transition() -> None:
         """A permitted transition succeeds and reports the target state."""
-        machine = m.Grpc.StateMachine()
+        machine = tests.m.Grpc.StateMachine()
 
         result = machine.transition("idle", "ready", {"idle": {"ready"}})
 
-        tm.ok(result.success)
-        tm.that(result.unwrap().state, eq="ready")
+        tests.tm.ok(result.success)
+        tests.tm.that(result.unwrap().state, eq="ready")
 
     @staticmethod
     def test_state_machine_rejects_disallowed_transition() -> None:
         """A disallowed transition fails with a descriptive error."""
-        machine = m.Grpc.StateMachine()
+        machine = tests.m.Grpc.StateMachine()
 
         result = machine.transition("idle", "running", {"idle": {"ready"}})
 
-        tm.fail(result.success)
-        tm.that(result.error, none=False)
-        tm.that(result.error, has="running")
+        tests.tm.fail(result.success)
+        tests.tm.that(result.error, none=False)
+        tests.tm.that(result.error, has="running")
 
     # ------------------------------------------------------------------
     # Channel: lifecycle transitions and business-rule validation
@@ -205,40 +212,40 @@ class TestsFlextGrpcModelsEntities:
     @staticmethod
     def test_channel_connect_advances_to_connecting() -> None:
         """connect() from idle succeeds and yields a connecting channel."""
-        channel = m.Grpc.Channel(target="localhost:50051")
+        channel = tests.m.Grpc.Channel(target="localhost:50051")
 
         result = channel.connect()
 
-        tm.ok(result.success)
-        tm.that(result.unwrap().state, eq="connecting")
+        tests.tm.ok(result.success)
+        tests.tm.that(result.unwrap().state, eq="connecting")
 
     @staticmethod
     def test_channel_mark_ready_requires_connecting_first() -> None:
         """mark_ready() fails from idle but succeeds after connect()."""
-        channel = m.Grpc.Channel(target="localhost:50051")
+        channel = tests.m.Grpc.Channel(target="localhost:50051")
 
-        tm.fail(channel.mark_ready().success)
+        tests.tm.fail(channel.mark_ready().success)
 
         connecting = channel.connect().unwrap()
         ready = connecting.mark_ready()
-        tm.ok(ready.success)
-        tm.ok(ready.unwrap().ready())
+        tests.tm.ok(ready.success)
+        tests.tm.ok(ready.unwrap().ready())
 
     @staticmethod
     def test_channel_rejects_empty_target_business_rule() -> None:
         """validate_business_rules fails for a blank channel target."""
-        channel = m.Grpc.Channel(target="   ")
+        channel = tests.m.Grpc.Channel(target="   ")
 
         result = channel.validate_business_rules()
 
-        tm.fail(result.success)
+        tests.tm.fail(result.success)
 
     @staticmethod
     def test_channel_accepts_valid_target_business_rule() -> None:
         """validate_business_rules succeeds for a non-empty target."""
-        channel = m.Grpc.Channel(target="localhost:50051")
+        channel = tests.m.Grpc.Channel(target="localhost:50051")
 
-        tm.ok(channel.validate_business_rules().success)
+        tests.tm.ok(channel.validate_business_rules().success)
 
     # ------------------------------------------------------------------
     # Server: lifecycle transitions and validation
@@ -247,33 +254,33 @@ class TestsFlextGrpcModelsEntities:
     @staticmethod
     def test_server_start_transitions_to_starting() -> None:
         """start() from stopped succeeds and yields a starting server."""
-        server = m.Grpc.Server(host="localhost", port=50051)
+        server = tests.m.Grpc.Server(host="localhost", port=50051)
 
         result = server.start()
 
-        tm.ok(result.success)
-        tm.that(result.unwrap().state, eq="starting")
+        tests.tm.ok(result.success)
+        tests.tm.that(result.unwrap().state, eq="starting")
 
     @staticmethod
     def test_server_mark_stopped_fails_when_not_running() -> None:
         """mark_stopped() is rejected from a stopped state."""
-        server = m.Grpc.Server(host="localhost", port=50051)
+        server = tests.m.Grpc.Server(host="localhost", port=50051)
 
-        tm.fail(server.mark_stopped().success)
+        tests.tm.fail(server.mark_stopped().success)
 
     @staticmethod
     def test_server_rejects_blank_host_business_rule() -> None:
         """validate_business_rules fails when the bind host is blank."""
-        server = m.Grpc.Server(host="   ", port=50051)
+        server = tests.m.Grpc.Server(host="   ", port=50051)
 
-        tm.fail(server.validate_business_rules().success)
+        tests.tm.fail(server.validate_business_rules().success)
 
     @staticmethod
     def test_server_accepts_valid_configuration() -> None:
         """validate_business_rules succeeds for a well-formed server."""
-        server = m.Grpc.Server(host="localhost", port=50051)
+        server = tests.m.Grpc.Server(host="localhost", port=50051)
 
-        tm.ok(server.validate_business_rules().success)
+        tests.tm.ok(server.validate_business_rules().success)
 
     # ------------------------------------------------------------------
     # Service: field validators and functional method management
@@ -282,33 +289,33 @@ class TestsFlextGrpcModelsEntities:
     @staticmethod
     def test_service_rejects_empty_name() -> None:
         """Service name validator rejects a blank name."""
-        with u.Tests.raises(m.ValidationError):
-            m.Grpc.Service(name="", methods=("a",))
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
+            tests.m.Grpc.Service(name="", methods=("a",))
 
     @staticmethod
     def test_service_rejects_empty_methods() -> None:
         """Service methods validator rejects an empty method tuple."""
-        with u.Tests.raises(m.ValidationError):
-            m.Grpc.Service(name="svc", methods=())
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
+            tests.m.Grpc.Service(name="svc", methods=())
 
     @staticmethod
     def test_service_add_method_appends_new_and_rejects_duplicate() -> None:
         """add_method appends a new method and refuses duplicates."""
-        service = m.Grpc.Service(name="svc", methods=("a",))
+        service = tests.m.Grpc.Service(name="svc", methods=("a",))
 
         added = service.add_method("b")
-        tm.ok(added.success)
-        tm.that(added.unwrap().methods, has="b")
+        tests.tm.ok(added.success)
+        tests.tm.that(added.unwrap().methods, has="b")
 
-        tm.fail(service.add_method("a").success)
+        tests.tm.fail(service.add_method("a").success)
 
     @staticmethod
     def test_service_has_method_reflects_membership() -> None:
         """has_method reports whether a method name is registered."""
-        service = m.Grpc.Service(name="svc", methods=("a",))
+        service = tests.m.Grpc.Service(name="svc", methods=("a",))
 
-        tm.ok(service.has_method("a"))
-        tm.fail(service.has_method("z"))
+        tests.tm.ok(service.has_method("a"))
+        tests.tm.fail(service.has_method("z"))
 
     # ------------------------------------------------------------------
     # Client / GrpcStream: connect delegation and validators
@@ -317,15 +324,15 @@ class TestsFlextGrpcModelsEntities:
     @staticmethod
     def test_client_connect_to_creates_channel_for_target() -> None:
         """connect_to attaches a channel bound to the requested target."""
-        result = m.Grpc.Client().connect_to("localhost:50051")
+        result = tests.m.Grpc.Client().connect_to("localhost:50051")
 
-        tm.ok(result.success)
+        tests.tm.ok(result.success)
         client = result.unwrap()
-        channel = tm.not_none(client.channel)
-        tm.that(channel.target, eq="localhost:50051")
+        channel = tests.tm.not_none(client.channel)
+        tests.tm.that(channel.target, eq="localhost:50051")
 
     @staticmethod
     def test_grpc_stream_rejects_blank_method_name() -> None:
         """GrpcStream method_name validator rejects whitespace-only names."""
-        with u.Tests.raises(m.ValidationError):
-            m.Grpc.GrpcStream(method_name="   ")
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
+            tests.m.Grpc.GrpcStream(method_name="   ")

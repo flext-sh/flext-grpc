@@ -16,7 +16,8 @@ from collections.abc import Mapping, MutableMapping, Sequence
 
 from flext_cli import cli
 
-from examples import p, r
+import examples
+from examples import p
 from flext_grpc import FlextGrpc, FlextGrpcConstants, FlextGrpcModels, FlextGrpcSettings
 
 
@@ -189,9 +190,9 @@ class ExamplesFlextGrpcAdvancedUsage:
                 methods=methods,
             )
             if setup_result.failure:
-                return r[p.Grpc.CompleteSetup].from_failure(setup_result)
+                return examples.r[p.Grpc.CompleteSetup].from_failure(setup_result)
             setup = setup_result.value
-            return r[p.Grpc.CompleteSetup].ok(setup)
+            return examples.r[p.Grpc.CompleteSetup].ok(setup)
 
         def demonstrate_streaming(self) -> None:
             """Demonstrate streaming operations through facade."""

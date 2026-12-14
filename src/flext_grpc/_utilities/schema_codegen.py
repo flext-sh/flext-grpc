@@ -23,13 +23,18 @@ import tempfile
 import tomllib
 from pathlib import Path
 from types import MappingProxyType
-from typing import ClassVar
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 from google.protobuf import descriptor_pb2
 from grpc_tools import protoc
 
-from flext_grpc import p, r, t
+import flext_grpc
+
+if TYPE_CHECKING:
+    from typing import ClassVar
+
+    from flext_grpc import p, t
 
 
 class FlextGrpcUtilitiesSchemaCodegen:
@@ -73,7 +78,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
             The resulting ``(destination, content)`` projection candidates.
 
         """
-        result_type = r[tuple[tuple[Path, str], ...]]
+        result_type = flext_grpc.r[tuple[tuple[Path, str], ...]]
         sources = cls._schema_sources()
         if sources.failure:
             return result_type.from_failure(sources)
@@ -96,7 +101,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
         ))
 
     @classmethod
-    def python_method_name(cls, rpc_name: str) -> str:
+    def _python_method_name(cls, rpc_name: str) -> str:
         """Project one wire RPC name onto its Python method name.
 
         Args:
@@ -123,7 +128,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
             The resulting schema paths, or the first failure.
 
         """
-        result_type = r[tuple[Path, ...]]
+        result_type = flext_grpc.r[tuple[Path, ...]]
         protos_dir = Path(__file__).resolve().parents[1] / "protos"
         sources = tuple(sorted(protos_dir.glob("*.proto")))
         if not sources:
@@ -141,7 +146,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
             The resulting serialized descriptor set, or the first failure.
 
         """
-        result_type = r[bytes]
+        result_type = flext_grpc.r[bytes]
         src_root = Path(__file__).resolve().parents[2]
         try:
             relatives = tuple(path.relative_to(src_root) for path in sources)
@@ -181,7 +186,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
             The resulting single file descriptor, or the first failure.
 
         """
-        result_type = r[descriptor_pb2.FileDescriptorProto]
+        result_type = flext_grpc.r[descriptor_pb2.FileDescriptorProto]
         parsed = descriptor_pb2.FileDescriptorSet.FromString(descriptor_set)
         if len(parsed.file) != 1:
             return result_type.fail(
@@ -371,7 +376,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
         return tuple(
             (
                 method.name,
-                cls.python_method_name(method.name),
+                cls._python_method_name(method.name),
                 cls._message_name(method.input_type),
                 cls._message_name(method.output_type),
                 method.client_streaming,

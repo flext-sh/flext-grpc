@@ -54,10 +54,10 @@ Run lifecycle and validation commands from the active workspace root:
 
 ```bash
 make setup
-make lints
-make check
-make tests
-make build
+ai-hub run -- make lints
+ai-hub run -- make check
+ai-hub run -- make tests
+ai-hub run -- make build
 ```
 
 The root Makefile and its `make help` output are the command authority for this branch.

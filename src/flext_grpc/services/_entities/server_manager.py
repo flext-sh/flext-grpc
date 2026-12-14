@@ -10,11 +10,9 @@ import time
 from collections.abc import MutableMapping
 from concurrent.futures import ThreadPoolExecutor
 
-from flext_grpc import c, m, p, r, u
-from flext_grpc.services._entities import (
-    FlextGrpcMetricsCollectorImpl,
-    FlextGrpcServiceHandlerImpl,
-)
+import flext_grpc
+from flext_grpc import p
+from flext_grpc.services import _entities
 
 
 class FlextGrpcServerManagerImpl:
@@ -24,7 +22,7 @@ class FlextGrpcServerManagerImpl:
         """Initialize server manager with metrics tracking."""
         super().__init__()
         self._active_servers: MutableMapping[str, p.Grpc.GrpcServer] = {}
-        self._metrics = FlextGrpcMetricsCollectorImpl()
+        self._metrics = _entities.FlextGrpcMetricsCollectorImpl()
         self._thread_pool = ThreadPoolExecutor(
             max_workers=50,
             thread_name_prefix="flext-grpc-server",
@@ -48,8 +46,8 @@ class FlextGrpcServerManagerImpl:
         stopped_at_raw = self._metrics.metric(f"{server_key}_stopped_at")
         started_at_str: str = str(started_at_raw) if started_at_raw is not None else ""
         stopped_at_str: str = str(stopped_at_raw) if stopped_at_raw is not None else ""
-        return r[p.Grpc.Payload].ok(
-            m.Grpc.Payload.from_values(
+        return flext_grpc.r[p.Grpc.Payload].ok(
+            flext_grpc.m.Grpc.Payload.from_values(
                 is_active=server_key in self._active_servers,
                 started_at=started_at_str,
                 stopped_at=stopped_at_str,
@@ -72,14 +70,14 @@ class FlextGrpcServerManagerImpl:
         server_key = f"{server.host}:{server.port}"
         result: p.Result[p.Grpc.Server]
         if server_key in self._active_servers:
-            result = r[p.Grpc.Server].fail(
+            result = flext_grpc.r[p.Grpc.Server].fail(
                 f"Server already running: {server_key}",
             )
         else:
             try:
                 result = self._start_new_server(server_key, server)
             except (ConnectionError, TimeoutError) as e:
-                result = r[p.Grpc.Server].fail_op("Server start", e)
+                result = flext_grpc.r[p.Grpc.Server].fail_op("Server start", e)
         return result
 
     def stop_server(
@@ -97,13 +95,13 @@ class FlextGrpcServerManagerImpl:
         """
         server_key = f"{server.host}:{server.port}"
         if server_key not in self._active_servers:
-            return r[p.Grpc.Server].fail(
+            return flext_grpc.r[p.Grpc.Server].fail(
                 f"No active server: {server_key}",
             )
         try:
             return self._stop_active_server(server_key, server)
         except (ConnectionError, TimeoutError) as e:
-            return r[p.Grpc.Server].fail_op("Server stop", e)
+            return flext_grpc.r[p.Grpc.Server].fail_op("Server stop", e)
 
     def _start_new_server(
         self,
@@ -126,18 +124,19 @@ class FlextGrpcServerManagerImpl:
         starting_server = starting_result.value
         bound_result = self._create_bound_runtime_server(starting_server)
         if bound_result.failure:
-            return r[p.Grpc.Server].fail(
-                f"Server start failed: {u.Grpc.runtime_failure_message(bound_result)}",
+            return flext_grpc.r[p.Grpc.Server].fail(
+                f"Server start failed: "
+                f"{flext_grpc.u.Grpc.runtime_failure_message(bound_result)}",
             )
         grpc_server = bound_result.value
-        registration_result = u.Grpc.register_service(
+        registration_result = flext_grpc.u.Grpc.register_service(
             grpc_server,
-            FlextGrpcServiceHandlerImpl(server_id=server_key).rpc_handlers(),
+            _entities.FlextGrpcServiceHandlerImpl(server_id=server_key).rpc_handlers(),
         )
         if registration_result.failure:
-            return r[p.Grpc.Server].fail(
+            return flext_grpc.r[p.Grpc.Server].fail(
                 "Server start failed: "
-                f"{u.Grpc.runtime_failure_message(registration_result)}",
+                f"{flext_grpc.u.Grpc.runtime_failure_message(registration_result)}",
             )
         return self._activate_runtime_server(server_key, starting_server, grpc_server)
 
@@ -155,23 +154,23 @@ class FlextGrpcServerManagerImpl:
             The resulting ``p.Result[p.Grpc.GrpcServer]``.
 
         """
-        server_result = u.Grpc.create_runtime_server(self._thread_pool)
+        server_result = flext_grpc.u.Grpc.create_runtime_server(self._thread_pool)
         if server_result.failure:
-            return r[p.Grpc.GrpcServer].fail(
-                u.Grpc.runtime_failure_message(server_result),
+            return flext_grpc.r[p.Grpc.GrpcServer].fail(
+                flext_grpc.u.Grpc.runtime_failure_message(server_result),
                 exception=server_result.exception,
             )
         grpc_server = server_result.value
-        bind_result = u.Grpc.bind_insecure_port(
+        bind_result = flext_grpc.u.Grpc.bind_insecure_port(
             grpc_server,
             f"{starting_server.host}:{starting_server.port}",
         )
         if bind_result.failure:
-            return r[p.Grpc.GrpcServer].fail(
-                u.Grpc.runtime_failure_message(bind_result),
+            return flext_grpc.r[p.Grpc.GrpcServer].fail(
+                flext_grpc.u.Grpc.runtime_failure_message(bind_result),
                 exception=bind_result.exception,
             )
-        return r[p.Grpc.GrpcServer].ok(grpc_server)
+        return flext_grpc.r[p.Grpc.GrpcServer].ok(grpc_server)
 
     def _activate_runtime_server(
         self,
@@ -185,10 +184,11 @@ class FlextGrpcServerManagerImpl:
             The resulting ``p.Result[p.Grpc.Server]``.
 
         """
-        start_result = u.Grpc.run_runtime(grpc_server.start)
+        start_result = flext_grpc.u.Grpc.run_runtime(grpc_server.start)
         if start_result.failure:
-            return r[p.Grpc.Server].fail(
-                f"Server start failed: {u.Grpc.runtime_failure_message(start_result)}",
+            return flext_grpc.r[p.Grpc.Server].fail(
+                f"Server start failed: "
+                f"{flext_grpc.u.Grpc.runtime_failure_message(start_result)}",
             )
         self._active_servers[server_key] = grpc_server
         self._metrics.record_metric(f"{server_key}_started_at", time.time())
@@ -210,14 +210,15 @@ class FlextGrpcServerManagerImpl:
             return stopping_result
         stopping_server = stopping_result.value
         grpc_server = self._active_servers[server_key]
-        stop_result = u.Grpc.call_runtime(
+        stop_result = flext_grpc.u.Grpc.call_runtime(
             lambda: grpc_server.stop(
-                grace=c.Grpc.NETWORK_DEFAULT_GRACEFUL_SHUTDOWN_TIMEOUT,
+                grace=flext_grpc.c.Grpc.NETWORK_DEFAULT_GRACEFUL_SHUTDOWN_TIMEOUT,
             ),
         )
         if stop_result.failure:
-            return r[p.Grpc.Server].fail(
-                f"Server stop failed: {u.Grpc.runtime_failure_message(stop_result)}",
+            return flext_grpc.r[p.Grpc.Server].fail(
+                f"Server stop failed: "
+                f"{flext_grpc.u.Grpc.runtime_failure_message(stop_result)}",
             )
         del self._active_servers[server_key]
         self._metrics.record_metric(f"{server_key}_stopped_at", time.time())

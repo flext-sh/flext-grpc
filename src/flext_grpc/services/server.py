@@ -6,10 +6,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
-from flext_grpc import m, p, s
+from flext_grpc import m, s
 from flext_grpc.services._entities import FlextGrpcServerManagerImpl
+
+if TYPE_CHECKING:
+    from flext_grpc import p
 
 
 class FlextGrpcServer(s):

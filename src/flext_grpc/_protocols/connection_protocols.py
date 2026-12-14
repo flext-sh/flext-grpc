@@ -6,9 +6,10 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
-from flext_grpc._protocols import FlextGrpcProtocolsChannel
+if TYPE_CHECKING:
+    from flext_grpc._protocols import FlextGrpcProtocolsChannel
 
 
 class FlextGrpcProtocolsConnection:

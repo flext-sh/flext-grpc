@@ -16,7 +16,8 @@ from typing import override
 
 from flext_core import FlextService
 
-from flext_grpc import FlextGrpcSettings, m, p, r
+import flext_grpc
+from flext_grpc import FlextGrpcSettings, m, p
 
 
 class FlextGrpcServiceBase(FlextService[FlextGrpcSettings], ABC):
@@ -43,7 +44,7 @@ class FlextGrpcServiceBase(FlextService[FlextGrpcSettings], ABC):
             The resulting ``p.Result[FlextGrpcSettings]``.
 
         """
-        return r[FlextGrpcSettings].ok(self.grpc_config)
+        return flext_grpc.r[FlextGrpcSettings].ok(self.grpc_config)
 
 
 s = FlextGrpcServiceBase
