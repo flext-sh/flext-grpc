@@ -23,8 +23,6 @@ if TYPE_CHECKING:
 class FlextGrpcUtilitiesGrpcRuntime:
     """gRPC runtime-bound utilities isolated behind a typed adapter."""
 
-    _logger = u.fetch_logger(__name__)
-
     class _GrpcRuntimeAdapter:
         """Typed adapter that isolates the untyped grpc runtime module."""
 
