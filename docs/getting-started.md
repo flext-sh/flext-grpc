@@ -186,10 +186,10 @@ print(f"Config: {settings.Grpc.host}:{settings.Grpc.port}")
 
 ```bash
 # Run a basic test
-ai-hub run -- make test tests/unit/test_config.py -k test_create_valid_config_with_defaults -v
+ai-hub run -- make tests TESTS=tests/unit/test_config.py -k test_create_valid_config_with_defaults -v
 
 # Check test coverage (currently 39%)
-ai-hub run -- make test tests/unit/test_config.py --cov=src/flext_grpc --cov-report=term
+ai-hub run -- make tests TESTS=tests/unit/test_config.py --cov=src/flext_grpc --cov-report=term
 
 # Type checking
 ai-hub run -- make check src/
