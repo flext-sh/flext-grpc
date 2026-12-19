@@ -134,7 +134,7 @@ operations.
 
 **Benefits**:
 
-- Compile-time type checking with mypy
+- Compile-time type checking with Pyrefly (`make lints`)
 - Runtime protocol validation
 - IDE support with autocomplete and error detection
 - Clear semantic meaning through NewType definitions

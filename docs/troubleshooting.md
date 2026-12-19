@@ -97,13 +97,13 @@ ai-hub run -- python -c "from flext_grpc import FlextGrpcPlatform; print('Import
 
 ```bash
 # Check test discovery
-ai-hub run -- make test --collect-only
+ai-hub run -- make tests --collect-only
 
 # Run specific test modules
-ai-hub run -- make test tests/unit/test_config.py -v
+ai-hub run -- make tests TESTS=tests/unit/test_config.py -v
 
 # Full test execution
-ai-hub run -- make test tests/ -v
+ai-hub run -- make tests TESTS=tests/ -v
 ```
 
 **Expected Resolution**: Validate test execution and fix any remaining issues.

@@ -80,7 +80,7 @@ tests/
 
 ```bash
 # All unit tests
-make test-unit
+make tests TESTS=tests/unit
 
 # Specific unit test module
 pytest tests/unit/test_entities.py -v
@@ -106,7 +106,7 @@ pytest tests/unit/ --cov=src/flext_grpc --cov-report=term-missing
 
 ```bash
 # All integration tests
-make test-integration
+make tests TESTS=tests/integration
 
 # Integration tests with detailed output
 pytest tests/integration/ -v -s
@@ -372,7 +372,7 @@ make check
 make check
 
 # Test execution with coverage enforcement
-make test
+make tests
 ```
 
 ## Troubleshooting
