@@ -289,17 +289,8 @@ Proposed → Accepted → Implemented → Reviewed → [Superseded|Deprecated]
 ### ADR Management Tools
 
 ```bash
-# Generate ADR from template
-make docs TITLE="New Architecture Decision"
-
-# Validate ADR format
-make docs
-
-# Generate ADR index
-make docs
-
-# Check ADR status
-make docs
+# Validate ADR format, regenerate the ADR index and check ADR status
+make check
 ```
 
 ### Integration with Development Workflow

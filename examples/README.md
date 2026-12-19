@@ -253,7 +253,7 @@ dev_config = FlextGrpcSettings(
 
 ```bash
 # Install dependencies
-make install-dev
+make setup
 
 # Set up development environment
 make setup

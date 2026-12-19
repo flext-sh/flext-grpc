@@ -38,11 +38,10 @@ Run from the active workspace root:
 ```bash
 make setup
 ai-hub run -- make check
-ai-hub run -- make test
-ai-hub run -- make docs
+ai-hub run -- make tests
 ```
 
-The root `make test` is the test entry point; do not invoke pytest directly or pass ad
+The root `make tests` is the test entry point; do not invoke pytest directly or pass ad
 hoc selectors to bare Make verbs. Preserve the command, exit code, test counts,
 warnings, skips, and report path. A typed incremental testmon cache hit is recorded as a
 cache hit, never described as tests passing. After the PR merges, run the gate again
