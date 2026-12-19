@@ -225,7 +225,7 @@ src/flext_grpc/
 ```bash
 make check    # Complete validation pipeline
 make check       # Quick health check
-make test        # Run tests with coverage
+make tests       # Run tests with coverage
 ```
 
 **Code Standards**:
