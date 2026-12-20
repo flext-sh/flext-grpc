@@ -2,6 +2,41 @@
 
 <!-- TOC START -->
 
+- [Table of Contents](#table-of-contents)
+- [Architectural Principles](#architectural-principles)
+- [Clean Architecture Implementation](#clean-architecture-implementation)
+- [Domain-Driven Design Patterns](#domain-driven-design-patterns)
+- [Core Components](#core-components)
+- [Domain Entities (entities.py - 1,163 lines)](#domain-entities-entitiespy-1163-lines)
+- [Service Layer (services.py - 1,635 lines)](#service-layer-servicespy-1635-lines)
+- [Infrastructure Layer](#infrastructure-layer)
+- [FLEXT Ecosystem Integration](#flext-ecosystem-integration)
+- [flext-core Foundation](#flext-core-foundation)
+- [Service Architecture](#service-architecture)
+- [Type Safety](#type-safety)
+- [State Management](#state-management)
+- [Server State Machine](#server-state-machine)
+- [Client State Machine](#client-state-machine)
+- [Channel State Management](#channel-state-management)
+- [Memory Management](#memory-management)
+- [Adaptive Buffers](#adaptive-buffers)
+- [Resource Cleanup](#resource-cleanup)
+- [Performance Considerations](#performance-considerations)
+- [Connection Pooling](#connection-pooling)
+- [Streaming Optimizations](#streaming-optimizations)
+- [Quality Attributes](#quality-attributes)
+- [Reliability](#reliability)
+- [Maintainability](#maintainability)
+- [Testability](#testability)
+- [Current Limitations](#current-limitations)
+- [Deployment Issues](#deployment-issues)
+- [Missing Features](#missing-features)
+- [Future Architecture Enhancements](#future-architecture-enhancements)
+- [OpenTelemetry Integration](#opentelemetry-integration)
+- [Security Architecture](#security-architecture)
+- [Service Discovery](#service-discovery)
+- [Related Documentation](#related-documentation)
+
 <!-- TOC END -->
 
 ## Table of Contents
@@ -148,25 +183,12 @@ Each domain entity encapsulates business logic and maintains state consistency:
 All components integrate with flext-core patterns.
 
 ```python
-from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
-from flext_core import p
+from flext_grpc import grpc, p
 
 
-def create_server(settings: FlextGrpcSettings) -> p.Result[FlextGrpcServer]:
-    return (
-        validate_config(settings)
-        .flat_map(lambda _: create_server_entity(settings))
-        .map(lambda server: register_with_platform(server))
+def start_server() -> p.Result[p.Grpc.Server]:
+    return grpc.create_server(host="127.0.0.1", port=50051).flat_map(
+        grpc.start_server
     )
 ```
 

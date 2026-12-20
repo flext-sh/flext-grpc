@@ -9,8 +9,6 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from flext_grpc.services import (
     FlextGrpcApiRuntime,
     FlextGrpcClient,
@@ -37,8 +35,8 @@ class FlextGrpc(
     """
 
 
-if TYPE_CHECKING:
-    grpc: FlextGrpc
+grpc: FlextGrpc
+"""The process-wide grpc facade singleton; resolved on first read."""
 
 
 def __getattr__(name: str) -> FlextGrpc:
