@@ -10,7 +10,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 
 from flext_core import FlextSettings, m
 from pydantic_settings import SettingsConfigDict
@@ -52,8 +52,8 @@ class FlextGrpcSettings(FlextSettings):
     )
 
 
-if TYPE_CHECKING:
-    settings: FlextGrpcSettings
+settings: FlextGrpcSettings
+"""The process-wide validated settings singleton; resolved on first read."""
 
 
 def __getattr__(name: str) -> FlextGrpcSettings:
