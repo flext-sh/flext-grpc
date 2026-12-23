@@ -187,9 +187,7 @@ from flext_grpc import grpc, p
 
 
 def start_server() -> p.Result[p.Grpc.Server]:
-    return grpc.create_server(host="127.0.0.1", port=50051).flat_map(
-        grpc.start_server
-    )
+    return grpc.create_server(host="127.0.0.1", port=50051).flat_map(grpc.start_server)
 ```
 
 ## Service Architecture
