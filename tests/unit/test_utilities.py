@@ -13,12 +13,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import runpy
 from collections.abc import Callable
+from pathlib import Path
 
 import flext_infra
 
 import tests
-from tests import p, u
+from tests import EchoRequest, EchoResponse, HealthRequest, HealthResponse, p, tm, u
 
 
 class TestsFlextGrpcUtilitiesUnit:
@@ -280,3 +282,19 @@ class TestsFlextGrpcUtilitiesUnit:
             ValueError, match="GrpcOperations"
         ):
             u.Grpc.create_stream_entity("m", "server_streaming")
+
+    # ------------------------------------------------------------------
+    # Wire-schema generation
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def test_generated_service_binds_the_published_messages(tmp_path: Path) -> None:
+        """The emitted surface runs on the message classes the package publishes."""
+        for destination, content in tm.ok(u.Grpc.generate()):
+            (tmp_path / destination.name).write_text(content, encoding="utf-8")
+
+        surface = runpy.run_path(str(tmp_path / "flext_pb2_grpc.py"))
+
+        published = (EchoRequest, EchoResponse, HealthRequest, HealthResponse)
+        for message in published:
+            tm.that(surface.get(message.DESCRIPTOR.name) is message, eq=True)
