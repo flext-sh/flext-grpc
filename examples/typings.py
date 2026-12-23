@@ -6,8 +6,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import flext_grpc
-from flext_grpc import FlextGrpcTypes
+from flext_grpc import FlextGrpcModels, FlextGrpcTypes
 
 
 class ExamplesFlextGrpcTypes(FlextGrpcTypes):
@@ -16,7 +15,7 @@ class ExamplesFlextGrpcTypes(FlextGrpcTypes):
     class Grpc(FlextGrpcTypes.Grpc):
         """gRPC example type namespace."""
 
-        type CompleteSetup = flext_grpc.FlextGrpcModels.Grpc.CompleteSetup
+        type CompleteSetup = FlextGrpcModels.Grpc.CompleteSetup
 
 
 t = ExamplesFlextGrpcTypes

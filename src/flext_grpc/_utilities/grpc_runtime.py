@@ -12,8 +12,7 @@ from typing import TYPE_CHECKING
 import grpc
 from flext_core import u
 
-import flext_grpc
-from flext_grpc import c, p
+from flext_grpc import c, p, r
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -131,7 +130,7 @@ class FlextGrpcUtilitiesGrpcRuntime:
             The resulting ``p.Result[p.Grpc.GrpcRuntime]``.
 
         """
-        return flext_grpc.r[p.Grpc.GrpcRuntime].ok(
+        return r[p.Grpc.GrpcRuntime].ok(
             FlextGrpcUtilitiesGrpcRuntime._GrpcRuntimeAdapter(grpc),
         )
 
@@ -183,7 +182,7 @@ class FlextGrpcUtilitiesGrpcRuntime:
         """
         runtime_result = FlextGrpcUtilitiesGrpcRuntime._resolve_runtime()
         if runtime_result.failure:
-            return flext_grpc.r[TValue].fail(
+            return r[TValue].fail(
                 runtime_result.error or "gRPC runtime unavailable",
                 exception=runtime_result.exception,
             )
@@ -222,7 +221,7 @@ class FlextGrpcUtilitiesGrpcRuntime:
         """
         runtime_result = FlextGrpcUtilitiesGrpcRuntime._resolve_runtime()
         if runtime_result.failure:
-            return flext_grpc.r[p.Grpc.GrpcChannel].fail(
+            return r[p.Grpc.GrpcChannel].fail(
                 runtime_result.error or "gRPC runtime unavailable",
                 exception=runtime_result.exception,
             )
@@ -254,7 +253,7 @@ class FlextGrpcUtilitiesGrpcRuntime:
         """
         runtime_result = FlextGrpcUtilitiesGrpcRuntime._resolve_runtime()
         if runtime_result.failure:
-            return flext_grpc.r[p.Grpc.GrpcServer].fail(
+            return r[p.Grpc.GrpcServer].fail(
                 runtime_result.error or "gRPC runtime unavailable",
                 exception=runtime_result.exception,
             )

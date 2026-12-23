@@ -11,11 +11,9 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from flext_grpc import FlextGrpcErrors
-from tests import e
+from tests import FlextGrpcErrors, e, tm
 
 
 class TestsFlextGrpcErrors:
@@ -30,12 +28,12 @@ class TestsFlextGrpcErrors:
 
         """
         message = "Base gRPC error occurred"
-        with flext_infra.FlextInfraTestRunner.nodes.raises(e.BaseError) as caught:
+        with FlextInfraTestRunner.nodes.raises(e.BaseError) as caught:
             raise FlextGrpcErrors.Error(message)
-        tests.tm.that(str(caught.value), has=message)
+        tm.that(str(caught.value), has=message)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("factory", "message"),
         [
             (FlextGrpcErrors.Error, "base failure"),
@@ -50,13 +48,13 @@ class TestsFlextGrpcErrors:
         message: str,
     ) -> None:
         """Each error is raisable, an Exception, and echoes its message."""
-        with flext_infra.FlextInfraTestRunner.nodes.raises(e.BaseError) as caught:
+        with FlextInfraTestRunner.nodes.raises(e.BaseError) as caught:
             raise factory(message)
-        tests.tm.that(caught.value, is_=Exception)
-        tests.tm.that(str(caught.value), has=message)
+        tm.that(caught.value, is_=Exception)
+        tm.that(str(caught.value), has=message)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("factory", "semantic_parent"),
         [
             (FlextGrpcErrors.ValidationError, e.ValidationError),
@@ -71,7 +69,7 @@ class TestsFlextGrpcErrors:
     ) -> None:
         """A specialized error is-a its core semantic category, not a sibling."""
         error = factory("boom")
-        tests.tm.that(error, is_=semantic_parent)
+        tm.that(error, is_=semantic_parent)
 
     @staticmethod
     def test_connection_error_is_not_a_validation_error() -> None:
@@ -82,40 +80,36 @@ class TestsFlextGrpcErrors:
 
         """
         message = "channel down"
-        with flext_infra.FlextInfraTestRunner.nodes.raises(
-            e.FlextConnectionError
-        ) as caught:
+        with FlextInfraTestRunner.nodes.raises(e.FlextConnectionError) as caught:
             raise FlextGrpcErrors.GrpcConnectionError(message)
 
         def not_validation_error(value: object) -> bool:
             return not isinstance(value, e.ValidationError)
 
-        tests.tm.that(
+        tm.that(
             caught.value,
             where=not_validation_error,
         )
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "field", ["username", "データ", None]
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("field", ["username", "データ", None])
     def test_validation_error_exposes_field_state(field: str | None) -> None:
         """ValidationError publishes the field it was constructed with."""
         error = FlextGrpcErrors.ValidationError("Invalid field value", field=field)
-        tests.tm.that(str(error), has="Invalid field value")
+        tm.that(str(error), has="Invalid field value")
         if field is None:
-            tests.tm.that(error.field, none=True)
+            tm.that(error.field, none=True)
         else:
-            tests.tm.that(error.field, eq=field)
+            tm.that(error.field, eq=field)
 
     @staticmethod
     def test_validation_error_field_defaults_to_none() -> None:
         """ValidationError omitting field reports None, not a fabricated value."""
         error = FlextGrpcErrors.ValidationError("General validation error")
-        tests.tm.that(error.field, none=True)
+        tm.that(error.field, none=True)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "config_key", ["port", "complex_setting", None]
     )
     def test_configuration_error_exposes_config_key_state(
@@ -126,14 +120,14 @@ class TestsFlextGrpcErrors:
             "Invalid configuration",
             config_key=config_key,
         )
-        tests.tm.that(str(error), has="Invalid configuration")
+        tm.that(str(error), has="Invalid configuration")
         if config_key is None:
-            tests.tm.that(error.config_key, none=True)
+            tm.that(error.config_key, none=True)
         else:
-            tests.tm.that(error.config_key, eq=config_key)
+            tm.that(error.config_key, eq=config_key)
 
     @staticmethod
     def test_configuration_error_config_key_defaults_to_none() -> None:
         """ConfigurationError omitting config_key reports None."""
         error = FlextGrpcErrors.ConfigurationError("Configuration error")
-        tests.tm.that(error.config_key, none=True)
+        tm.that(error.config_key, none=True)

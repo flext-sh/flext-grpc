@@ -13,8 +13,7 @@ from typing import TYPE_CHECKING, Annotated
 
 from flext_cli import FlextCliModels
 
-import flext_grpc
-from flext_grpc import t
+from flext_grpc import c, t
 
 if TYPE_CHECKING:
     from typing import Self
@@ -140,7 +139,7 @@ class FlextGrpcModelsMessage:
             ) -> t.JsonValue | None:
                 if value is None:
                     return ""
-                if isinstance(value, flext_grpc.c.PRIMITIVES_TYPES):
+                if isinstance(value, c.PRIMITIVES_TYPES):
                     return value
                 return str(value)
 

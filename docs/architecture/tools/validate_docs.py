@@ -17,11 +17,12 @@ from typing import TYPE_CHECKING, Annotated
 
 from flext_cli import cli, m as cli_models
 
-import flext_grpc
-from flext_grpc import m, t
+from docs import r
+from docs import c
+from docs import m, t
 
 if TYPE_CHECKING:
-    from flext_grpc import p
+    from docs import p
 
 
 """FLEXT-gRPC Architecture Documentation Validation.
@@ -357,7 +358,7 @@ class ArchitectureValidator:
             full_path = self.root_path / file_path
             if full_path.exists():
                 content = full_path.read_text()
-                match = flext_grpc.c.Grpc.VALIDATION_VERSION_RE.search(content)
+                match = c.Grpc.VALIDATION_VERSION_RE.search(content)
                 if match:
                     versions[file_path] = match.group(1)
 
@@ -472,11 +473,11 @@ def _run_validation(params: _ValidationParams) -> p.Result[bool]:
         or summary.quality_score < ArchitectureValidator.CRITICAL_QUALITY_SCORE
     )
     if is_critical:
-        return flext_grpc.r[bool].fail(
+        return r[bool].fail(
             f"Architecture documentation validation FAILED — quality "
             f"score {summary.quality_score} (status={summary.status})",
         )
-    return flext_grpc.r[bool].ok(value=True)
+    return r[bool].ok(value=True)
 
 
 def main() -> int:

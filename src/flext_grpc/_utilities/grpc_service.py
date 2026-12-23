@@ -22,14 +22,24 @@ from google.protobuf import json_format, message_factory
 from google.protobuf.descriptor import MethodDescriptor, ServiceDescriptor
 from google.protobuf.message import Message
 
-import flext_grpc
-from flext_grpc import _utilities, c, p
-from flext_grpc.protos import flext_pb2, flext_pb2_grpc
+from flext_grpc import c, p, r
+from flext_grpc._utilities import FlextGrpcUtilitiesGrpcRuntime
+from flext_grpc.protos import (
+    DESCRIPTOR,
+    RPC_PYTHON_METHOD_NAMES,
+    EchoResponse,
+    FlextGrpcServiceServicer,
+    FlextGrpcServiceStub,
+    HealthResponse,
+    add_flext_grpc_service_servicer_to_server,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from google.protobuf.descriptor import Descriptor
+
+    from flext_grpc.protos import EchoRequest, HealthRequest
 
 
 if TYPE_CHECKING:
@@ -39,7 +49,7 @@ if TYPE_CHECKING:
 class FlextGrpcUtilitiesGrpcService:
     """Typed client/server bindings over the generated FlextGrpcService code."""
 
-    class _HandlerServicer(flext_pb2_grpc.FlextGrpcServiceServicer):
+    class _HandlerServicer(FlextGrpcServiceServicer):
         """Servicer view of the registered RPC handlers."""
 
         def __init__(
@@ -60,9 +70,9 @@ class FlextGrpcUtilitiesGrpcService:
         @override
         def echo(
             self,
-            request: flext_pb2.EchoRequest,
+            request: EchoRequest,
             context: grpc.ServicerContext,
-        ) -> flext_pb2.EchoResponse:
+        ) -> EchoResponse:
             """Handle ``Echo`` through its registered handler.
 
             Args:
@@ -75,15 +85,15 @@ class FlextGrpcUtilitiesGrpcService:
             """
             return self._reply(
                 self._handlers[c.Grpc.ServiceMethod.ECHO](request, context),
-                flext_pb2.EchoResponse,
+                EchoResponse,
             )
 
         @override
         def health_check(
             self,
-            request: flext_pb2.HealthRequest,
+            request: HealthRequest,
             context: grpc.ServicerContext,
-        ) -> flext_pb2.HealthResponse:
+        ) -> HealthResponse:
             """Handle ``HealthCheck`` through its registered handler.
 
             Args:
@@ -96,7 +106,7 @@ class FlextGrpcUtilitiesGrpcService:
             """
             return self._reply(
                 self._handlers[c.Grpc.ServiceMethod.HEALTH_CHECK](request, context),
-                flext_pb2.HealthResponse,
+                HealthResponse,
             )
 
         @staticmethod
@@ -133,7 +143,7 @@ class FlextGrpcUtilitiesGrpcService:
             The generated ``MethodDescriptor`` of ``method``.
 
         """
-        service: ServiceDescriptor = flext_pb2.DESCRIPTOR.services_by_name[
+        service: ServiceDescriptor = DESCRIPTOR.services_by_name[
             c.Grpc.SERVICE_PROTO_NAME
         ]
         resolved: MethodDescriptor = service.methods_by_name[method.value]
@@ -201,16 +211,16 @@ class FlextGrpcUtilitiesGrpcService:
             request,
         )
         if request_result.failure:
-            return flext_grpc.r[TModel].from_failure(request_result)
+            return r[TModel].from_failure(request_result)
         if not isinstance(channel, grpc.Channel):
-            return flext_grpc.r[TModel].fail(
+            return r[TModel].fail(
                 "Channel does not implement the grpc.Channel contract",
             )
         request_message = request_result.value
-        stub = flext_pb2_grpc.FlextGrpcServiceStub(channel)
+        stub = FlextGrpcServiceStub(channel)
         rpc = getattr(
             stub,
-            flext_pb2_grpc.RPC_PYTHON_METHOD_NAMES[method.value],
+            RPC_PYTHON_METHOD_NAMES[method.value],
         )
 
         def _call() -> Message:
@@ -220,13 +230,11 @@ class FlextGrpcUtilitiesGrpcService:
                 raise TypeError(msg)
             return reply
 
-        reply_result = _utilities.FlextGrpcUtilitiesGrpcRuntime.call_runtime(_call)
+        reply_result = FlextGrpcUtilitiesGrpcRuntime.call_runtime(_call)
         if reply_result.failure:
-            return flext_grpc.r[TModel].fail_op(
+            return r[TModel].fail_op(
                 "gRPC call",
-                (_utilities.FlextGrpcUtilitiesGrpcRuntime).runtime_failure_message(
-                    reply_result
-                ),
+                (FlextGrpcUtilitiesGrpcRuntime).runtime_failure_message(reply_result),
             )
         return FlextGrpcUtilitiesGrpcService.decode_message(
             response_type,
@@ -254,16 +262,16 @@ class FlextGrpcUtilitiesGrpcService:
         """
         missing = frozenset(c.Grpc.ServiceMethod).difference(handlers)
         if missing:
-            return flext_grpc.r[bool].fail(
+            return r[bool].fail(
                 f"Missing RPC handlers: {sorted(method.value for method in missing)}",
             )
         if not isinstance(server, grpc.Server):
-            return flext_grpc.r[bool].fail(
+            return r[bool].fail(
                 "Server does not implement the grpc.Server contract",
             )
         servicer = FlextGrpcUtilitiesGrpcService._HandlerServicer(handlers)
-        return _utilities.FlextGrpcUtilitiesGrpcRuntime.run_runtime(
-            lambda: flext_pb2_grpc.add_flext_grpc_service_servicer_to_server(
+        return FlextGrpcUtilitiesGrpcRuntime.run_runtime(
+            lambda: add_flext_grpc_service_servicer_to_server(
                 servicer,
                 server,
             ),

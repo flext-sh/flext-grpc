@@ -16,10 +16,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Protocol, get_protocol_members, is_protocol, runtime_checkable
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import p
+from tests import FlextGrpcProtocols, p, tm
 
 # The protocols under test; each one's members are read from the protocol
 # itself (typing.get_protocol_members), never copied into the test.
@@ -72,19 +71,15 @@ class TestsFlextGrpcProtocolsUnit:
     """Behavioral contract tests for the ``p.Grpc.*`` protocols."""
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "protocol_name", _PROTOCOL_NAMES
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("protocol_name", _PROTOCOL_NAMES)
     def test_grpc_protocol_is_a_protocol(protocol_name: str) -> None:
         """Each Grpc member is reported as a typing Protocol."""
         protocol = getattr(p.Grpc, protocol_name)
 
-        tests.tm.ok(is_protocol(protocol))
+        tm.ok(is_protocol(protocol))
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "protocol_name", _PROTOCOL_NAMES
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("protocol_name", _PROTOCOL_NAMES)
     def test_conforming_object_satisfies_protocol(protocol_name: str) -> None:
         """An object exposing all required members passes isinstance."""
         members = _PROTOCOL_CONTRACTS[protocol_name]
@@ -92,10 +87,10 @@ class TestsFlextGrpcProtocolsUnit:
 
         instance = _build_conforming_instance(members)
 
-        tests.tm.ok(isinstance(instance, protocol))
+        tm.ok(isinstance(instance, protocol))
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("protocol_name", "missing_member"),
         [
             (name, member)
@@ -113,22 +108,18 @@ class TestsFlextGrpcProtocolsUnit:
 
         instance = _build_partial_instance(members, omit=missing_member)
 
-        tests.tm.fail(isinstance(instance, protocol))
+        tm.fail(isinstance(instance, protocol))
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "protocol_name", _PROTOCOL_NAMES
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("protocol_name", _PROTOCOL_NAMES)
     def test_unrelated_object_fails_protocol(protocol_name: str) -> None:
         """A plain object with none of the members fails isinstance."""
         protocol = getattr(p.Grpc, protocol_name)
 
-        tests.tm.fail(isinstance(object(), protocol))
+        tm.fail(isinstance(object(), protocol))
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "protocol_name", _PROTOCOL_NAMES
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("protocol_name", _PROTOCOL_NAMES)
     def test_protocol_is_runtime_checkable(protocol_name: str) -> None:
         """The protocol supports isinstance without raising (runtime_checkable)."""
         protocol = getattr(p.Grpc, protocol_name)
@@ -138,7 +129,7 @@ class TestsFlextGrpcProtocolsUnit:
         # the observable runtime-checkability contract.
         result = isinstance(object(), protocol)
 
-        tests.tm.fail(result)
+        tm.fail(result)
 
     @staticmethod
     def test_tests_namespace_composes_source_protocols_observably() -> None:
@@ -150,8 +141,8 @@ class TestsFlextGrpcProtocolsUnit:
         """
         instance = _build_conforming_instance(_PROTOCOL_CONTRACTS["Server"])
 
-        tests.tm.ok(isinstance(instance, tests.FlextGrpcProtocols.Grpc.Server))
-        tests.tm.ok(isinstance(instance, p.Grpc.Server))
+        tm.ok(isinstance(instance, FlextGrpcProtocols.Grpc.Server))
+        tm.ok(isinstance(instance, p.Grpc.Server))
 
     @staticmethod
     def test_conforming_object_can_type_narrow_via_protocol() -> None:
@@ -165,4 +156,4 @@ class TestsFlextGrpcProtocolsUnit:
         # protocol machinery accepts, independent of the source definitions.
         instance = _build_conforming_instance(_PROTOCOL_CONTRACTS["Server"])
 
-        tests.tm.ok(isinstance(instance, _Marker))
+        tm.ok(isinstance(instance, _Marker))

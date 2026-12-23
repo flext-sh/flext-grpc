@@ -13,8 +13,7 @@ from typing import Annotated, Self
 
 from flext_cli import FlextCliModels
 
-import flext_grpc
-from flext_grpc import c, p, t
+from flext_grpc import c, p, r, t
 from flext_grpc._models import FlextGrpcModelsChannel
 
 
@@ -61,7 +60,7 @@ class FlextGrpcModelsRuntime:
                 Result wrapping the server with the service added.
 
             """
-            return flext_grpc.r[Self].ok(
+            return r[Self].ok(
                 self.model_copy(
                     update={"services": [*self.services, service]},
                 ),
@@ -88,8 +87,8 @@ class FlextGrpcModelsRuntime:
 
             """
             if self.state not in {"stopping", "running"}:
-                return flext_grpc.r[Self].fail(f"Cannot mark stopped from {self.state}")
-            return flext_grpc.r[Self].ok(
+                return r[Self].fail(f"Cannot mark stopped from {self.state}")
+            return r[Self].ok(
                 self.model_copy(
                     update={"state": c.Grpc.ServerState.STOPPED.value},
                 ),
@@ -129,15 +128,15 @@ class FlextGrpcModelsRuntime:
 
             """
             if not self.host.strip():
-                return flext_grpc.r[bool].fail("Server host cannot be empty")
+                return r[bool].fail("Server host cannot be empty")
             # Port range validation using IANA standard range
             min_port = 1
             max_port = 65535
             if not (min_port <= self.port <= max_port):
-                return flext_grpc.r[bool].fail(f"Invalid port: {self.port}")
+                return r[bool].fail(f"Invalid port: {self.port}")
             if self.max_workers < 1:
-                return flext_grpc.r[bool].fail("Max workers must be >= 1")
-            return flext_grpc.r[bool].ok(value=True)
+                return r[bool].fail("Max workers must be >= 1")
+            return r[bool].ok(value=True)
 
     class Service(FlextGrpcModelsChannel.Entity):
         """Generic gRPC service with validation delegation."""
@@ -208,8 +207,8 @@ class FlextGrpcModelsRuntime:
 
             """
             if not method_name.strip() or method_name in self.methods:
-                return flext_grpc.r[Self].fail("Invalid method")
-            return flext_grpc.r[Self].ok(
+                return r[Self].fail("Invalid method")
+            return r[Self].ok(
                 self.model_copy(
                     update={"methods": [*self.methods, method_name]},
                 ),
@@ -261,7 +260,7 @@ class FlextGrpcModelsRuntime:
                 options={},
                 domain_events=[],
             )
-            return flext_grpc.r[Self].ok(
+            return r[Self].ok(
                 self.model_copy(update={"channel": channel}),
             )
 
@@ -273,8 +272,8 @@ class FlextGrpcModelsRuntime:
 
             """
             if self.channel and self.channel.validate_business_rules().failure:
-                return flext_grpc.r[bool].fail("Invalid channel")
-            return flext_grpc.r[bool].ok(value=True)
+                return r[bool].fail("Invalid channel")
+            return r[bool].ok(value=True)
 
     class GrpcStream(FlextGrpcModelsChannel.Entity):
         """Generic gRPC stream with validation delegation."""

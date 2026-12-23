@@ -9,8 +9,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-import flext_grpc
-from flext_grpc import c, p
+from flext_grpc import c, m, p, r
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -35,9 +34,9 @@ class FlextGrpcUtilitiesGrpc:
         resolved_options = {} if options is None else dict(options)
 
         def _build_channel() -> p.Grpc.Channel:
-            return flext_grpc.m.Grpc.Channel(target=target, options=resolved_options)
+            return m.Grpc.Channel(target=target, options=resolved_options)
 
-        return flext_grpc.r[p.Grpc.Channel].create_from_callable(_build_channel)
+        return r[p.Grpc.Channel].create_from_callable(_build_channel)
 
     @staticmethod
     def create_client_entity(
@@ -56,17 +55,17 @@ class FlextGrpcUtilitiesGrpc:
             options=resolved_options,
         )
         if channel_result.failure:
-            return flext_grpc.r[p.Grpc.Client].from_failure(channel_result)
+            return r[p.Grpc.Client].from_failure(channel_result)
 
         def _build_client() -> p.Grpc.Client:
-            return flext_grpc.m.Grpc.Client(
-                channel=flext_grpc.m.Grpc.Channel.model_validate(
+            return m.Grpc.Client(
+                channel=m.Grpc.Channel.model_validate(
                     channel_result.value, from_attributes=True
                 ),
                 options=resolved_options,
             )
 
-        return flext_grpc.r[p.Grpc.Client].create_from_callable(_build_client)
+        return r[p.Grpc.Client].create_from_callable(_build_client)
 
     @staticmethod
     def create_server_entity(
@@ -82,11 +81,9 @@ class FlextGrpcUtilitiesGrpc:
         """
 
         def _build_server() -> p.Grpc.Server:
-            return flext_grpc.m.Grpc.Server(
-                host=host, port=port, max_workers=max_workers
-            )
+            return m.Grpc.Server(host=host, port=port, max_workers=max_workers)
 
-        return flext_grpc.r[p.Grpc.Server].create_from_callable(_build_server)
+        return r[p.Grpc.Server].create_from_callable(_build_server)
 
     @staticmethod
     def create_service_entity(
@@ -102,9 +99,9 @@ class FlextGrpcUtilitiesGrpc:
         resolved_methods = ["HealthCheck"] if methods is None else list(methods)
 
         def _build_service() -> p.Grpc.Service:
-            return flext_grpc.m.Grpc.Service(name=name, methods=resolved_methods)
+            return m.Grpc.Service(name=name, methods=resolved_methods)
 
-        return flext_grpc.r[p.Grpc.Service].create_from_callable(_build_service)
+        return r[p.Grpc.Service].create_from_callable(_build_service)
 
     @staticmethod
     def create_stream_entity(
@@ -120,13 +117,13 @@ class FlextGrpcUtilitiesGrpc:
         resolved_stream_type = c.Grpc.GrpcOperations(stream_type)
 
         def _build_stream() -> p.Grpc.GrpcStream:
-            return flext_grpc.m.Grpc.GrpcStream(
+            return m.Grpc.GrpcStream(
                 id=str(uuid4()),
                 method_name=method_name,
                 stream_type=resolved_stream_type,
             )
 
-        return flext_grpc.r[p.Grpc.GrpcStream].create_from_callable(_build_stream)
+        return r[p.Grpc.GrpcStream].create_from_callable(_build_stream)
 
     @staticmethod
     def parse_address(address: str) -> tuple[str, int]:
