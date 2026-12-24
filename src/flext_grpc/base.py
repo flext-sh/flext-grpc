@@ -26,14 +26,33 @@ class FlextGrpcServiceBase(FlextService[FlextGrpcSettings], ABC):
     mixins that do not define their own active command.
     """
 
-    _grpc_config: FlextGrpcSettings = m.PrivateAttr(
-        default_factory=lambda: FlextGrpcSettings.model_validate({}),
-    )
+    @property
+    @override
+    def settings(self) -> FlextGrpcSettings:
+        """The typed gRPC settings bound to this service runtime.
+
+        Raises:
+            TypeError: If the runtime settings are not ``FlextGrpcSettings``.
+
+        """
+        current = super().settings
+        if not isinstance(current, FlextGrpcSettings):
+            msg = (
+                f"{type(self).__name__} runtime settings must be FlextGrpcSettings, "
+                f"got {type(current).__name__}"
+            )
+            raise TypeError(msg)
+        return current
+
+    @classmethod
+    def runtime_bootstrap_options(cls) -> p.RuntimeBootstrapOptions:
+        """Return runtime bootstrap options for gRPC services."""
+        return m.RuntimeBootstrapOptions(settings_type=FlextGrpcSettings)
 
     @property
     def grpc_config(self) -> FlextGrpcSettings:
         """Runtime gRPC configuration bound to this facade instance."""
-        return self._grpc_config
+        return self.settings
 
     @override
     def execute(self) -> p.Result[FlextGrpcSettings]:

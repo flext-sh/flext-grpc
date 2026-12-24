@@ -198,6 +198,8 @@ class FlextGrpcUtilitiesGrpcService:
         method: c.Grpc.ServiceMethod,
         request: p.BaseModel,
         response_type: type[TModel],
+        *,
+        timeout: float = c.Grpc.NETWORK_DEFAULT_TIMEOUT,
     ) -> p.Result[TModel]:
         """Call one unary RPC through the generated stub over ``channel``.
 
@@ -224,7 +226,7 @@ class FlextGrpcUtilitiesGrpcService:
         )
 
         def _call() -> Message:
-            reply = rpc(request_message, timeout=c.Grpc.NETWORK_DEFAULT_TIMEOUT)
+            reply = rpc(request_message, timeout=timeout)
             if not isinstance(reply, Message):
                 msg = f"{method.value} returned a non-protobuf reply"
                 raise TypeError(msg)
