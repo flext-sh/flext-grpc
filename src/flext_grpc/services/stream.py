@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
-import flext_grpc
-from flext_grpc import m, p, s
+from flext_grpc import c, e, m, p, r, s
 from flext_grpc.services._entities import FlextGrpcStreamManagerImpl
 
 if TYPE_CHECKING:
@@ -39,11 +38,9 @@ class FlextGrpcStream(s):
 
         """
         if not method_name.strip():
-            return flext_grpc.e.fail_validation("method_name", error="cannot be empty")
-        if stream_type not in flext_grpc.c.Grpc.STREAM_TYPES:
-            return flext_grpc.r[p.Grpc.GrpcStream].fail(
-                f"Invalid stream type: {stream_type}"
-            )
+            return e.fail_validation("method_name", error="cannot be empty")
+        if stream_type not in c.Grpc.STREAM_TYPES:
+            return r[p.Grpc.GrpcStream].fail(f"Invalid stream type: {stream_type}")
         return self._stream_manager.create_stream(
             method_name=method_name,
             stream_type=stream_type,

@@ -8,11 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from flext_grpc import FlextGrpc
-from flext_grpc.services import (
-    FlextGrpcConnectionPoolImpl,
-    FlextGrpcMetricsCollectorImpl,
-)
+from tests import FlextGrpc, FlextGrpcConnectionPoolImpl, FlextGrpcMetricsCollectorImpl
 
 
 @pytest.fixture(name="grpc_facade")

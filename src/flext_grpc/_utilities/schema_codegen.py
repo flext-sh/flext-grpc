@@ -29,7 +29,7 @@ from flext_cli import u
 from google.protobuf import descriptor_pb2
 from grpc_tools import protoc
 
-import flext_grpc
+from flext_grpc import r
 
 if TYPE_CHECKING:
     from typing import ClassVar
@@ -43,7 +43,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
     _SNAKE_PARTS: ClassVar[t.RegexPattern] = re.compile(
         r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])",
     )
-    _DESCRIPTOR_CHUNK_WIDTH: ClassVar[int] = 64
+    _DESCRIPTOR_LITERAL_WIDTH: ClassVar[int] = 84
     _RELEASE_PART_COUNT: ClassVar[int] = 3
     _CHANNEL_CALLS: ClassVar[MappingProxyType[tuple[bool, bool], str]] = (
         MappingProxyType({
@@ -78,7 +78,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
             The resulting ``(destination, content)`` projection candidates.
 
         """
-        result_type = flext_grpc.r[tuple[tuple[Path, str], ...]]
+        result_type = r[tuple[tuple[Path, str], ...]]
         sources = cls._schema_sources()
         if sources.failure:
             return result_type.from_failure(sources)
@@ -128,7 +128,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
             The resulting schema paths, or the first failure.
 
         """
-        result_type = flext_grpc.r[tuple[Path, ...]]
+        result_type = r[tuple[Path, ...]]
         protos_dir = Path(__file__).resolve().parents[1] / "protos"
         sources = tuple(sorted(protos_dir.glob("*.proto")))
         if not sources:
@@ -146,7 +146,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
             The resulting serialized descriptor set, or the first failure.
 
         """
-        result_type = flext_grpc.r[bytes]
+        result_type = r[bytes]
         src_root = Path(__file__).resolve().parents[2]
         try:
             relatives = tuple(path.relative_to(src_root) for path in sources)
@@ -186,7 +186,7 @@ class FlextGrpcUtilitiesSchemaCodegen:
             The resulting single file descriptor, or the first failure.
 
         """
-        result_type = flext_grpc.r[descriptor_pb2.FileDescriptorProto]
+        result_type = r[descriptor_pb2.FileDescriptorProto]
         parsed = descriptor_pb2.FileDescriptorSet.FromString(descriptor_set)
         if len(parsed.file) != 1:
             return result_type.fail(
@@ -321,7 +321,16 @@ class FlextGrpcUtilitiesSchemaCodegen:
             "",
             "import grpc",
             "",
-            "from flext_grpc.protos import flext_pb2",
+            "from flext_grpc.protos import (",
+            *(
+                f"    {message},"
+                for message in sorted({
+                    message
+                    for _wire, _python, request, response, *_streaming in methods
+                    for message in (request, response)
+                })
+            ),
+            ")",
             "",
             (
                 f'GRPC_GENERATED_VERSION: Final[str] = "{grpc_version[0]}.'
@@ -477,18 +486,18 @@ class FlextGrpcUtilitiesSchemaCodegen:
             server_streaming,
         ) in methods:
             kind = cls._CHANNEL_CALLS[client_streaming, server_streaming]
-            serializer = f"flext_pb2.{request}.SerializeToString"
+            serializer = f"{request}.SerializeToString"
             lines.extend([
                 (
                     f"        self.{python}: grpc."
                     f"{cls._CALLABLE_NAMES[client_streaming, server_streaming]}["
                 ),
-                f"            flext_pb2.{request},",
-                f"            flext_pb2.{response},",
+                f"            {request},",
+                f"            {response},",
                 f"        ] = channel.{kind}(",
                 f'            "/{service_full_name}/{wire}",',
                 f"            request_serializer={serializer},",
-                f"            response_deserializer=flext_pb2.{response}.FromString,",
+                f"            response_deserializer={response}.FromString,",
                 "        )",
             ])
         return lines
@@ -518,9 +527,9 @@ class FlextGrpcUtilitiesSchemaCodegen:
                 "",
                 "    @staticmethod",
                 f"    def {python}(",
-                f"        request: flext_pb2.{request},",
+                f"        request: {request},",
                 "        context: grpc.ServicerContext,",
-                f"    ) -> flext_pb2.{response}:",
+                f"    ) -> {response}:",
                 f'        """Report the ``{wire}`` RPC as unimplemented.',
                 "",
                 "        Args:",
@@ -564,19 +573,19 @@ class FlextGrpcUtilitiesSchemaCodegen:
         ]
         for wire_, python, request, response, _client, _server in methods:
             lines.extend([
-                (f"def _deserialize_{python}(payload: bytes) -> flext_pb2.{request}:"),
+                (f"def _deserialize_{python}(payload: bytes) -> {request}:"),
                 f'    """Decode one ``{wire_}`` request payload.',
                 "",
                 "    Args:",
                 "        payload: The serialized request bytes.",
                 "",
                 "    Returns:",
-                f"        The decoded ``flext_pb2.{request}`` message.",
+                f"        The decoded ``{request}`` message.",
                 "",
                 '    """',
-                f"    return flext_pb2.{request}.FromString(payload)",
+                f"    return {request}.FromString(payload)",
                 "",
-                f"def _serialize_{python}(message: flext_pb2.{response}) -> bytes:",
+                f"def _serialize_{python}(message: {response}) -> bytes:",
                 f'    """Encode one ``{wire_}`` response message.',
                 "",
                 "    Args:",
@@ -662,18 +671,15 @@ class FlextGrpcUtilitiesSchemaCodegen:
             The rendered assignment lines.
 
         """
-        width = cls._DESCRIPTOR_CHUNK_WIDTH
-        chunks = [
-            repr(serialized[start : start + width])
-            for start in range(
-                0,
-                len(serialized),
-                width,
-            )
-        ]
         lines = ["DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile("]
-        lines.extend(f"    {chunk}" for chunk in chunks)
-        lines.append(")")
+        chunk = b""
+        for byte in serialized:
+            grown = chunk + bytes((byte,))
+            if len(repr(grown)) > cls._DESCRIPTOR_LITERAL_WIDTH:
+                lines.append(f"    {chunk!r}")
+                grown = bytes((byte,))
+            chunk = grown
+        lines.extend((f"    {chunk!r}", ")"))
         return lines
 
     @classmethod

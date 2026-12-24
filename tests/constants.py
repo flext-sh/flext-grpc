@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from flext_tests import FlextTestsConstants
 
-from tests import FlextGrpcConstants
+from flext_grpc import FlextGrpcConstants
 
 
 class TestsFlextGrpcConstants(FlextTestsConstants, FlextGrpcConstants):

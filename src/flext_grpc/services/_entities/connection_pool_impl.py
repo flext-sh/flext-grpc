@@ -9,8 +9,7 @@ from __future__ import annotations
 import threading
 from queue import Queue
 
-import flext_grpc
-from flext_grpc import p
+from flext_grpc import e, p, r
 
 
 class FlextGrpcConnectionPoolImpl:
@@ -39,8 +38,8 @@ class FlextGrpcConnectionPoolImpl:
             if not self._pool.empty():
                 conn = self._pool.get_nowait()
                 self._active.add(conn)
-                return flext_grpc.r[p.Grpc.GrpcChannel].ok(conn)
-            return flext_grpc.e.fail_not_found("connection", "available")
+                return r[p.Grpc.GrpcChannel].ok(conn)
+            return e.fail_not_found("connection", "available")
 
     def cleanup(self) -> p.Result[bool]:
         """Close and drop all pooled connections.
@@ -53,7 +52,7 @@ class FlextGrpcConnectionPoolImpl:
             self._active.clear()
             while not self._pool.empty():
                 _ = self._pool.get_nowait()
-        return flext_grpc.r[bool].ok(value=True)
+        return r[bool].ok(value=True)
 
     def release(self, connection: p.Grpc.GrpcChannel) -> p.Result[bool]:
         """Release a connection back to the pool.
@@ -70,7 +69,7 @@ class FlextGrpcConnectionPoolImpl:
                 self._active.remove(connection)
                 if not self._pool.full():
                     self._pool.put_nowait(connection)
-            return flext_grpc.r[bool].ok(value=True)
+            return r[bool].ok(value=True)
 
 
 __all__: list[str] = ["FlextGrpcConnectionPoolImpl"]

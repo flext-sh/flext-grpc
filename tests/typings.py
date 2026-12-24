@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from flext_tests import FlextTestsTypes
 
-from tests import FlextGrpcTypes
+from flext_grpc import FlextGrpcTypes
 
 
 class TestsFlextGrpcTypes(FlextTestsTypes, FlextGrpcTypes):

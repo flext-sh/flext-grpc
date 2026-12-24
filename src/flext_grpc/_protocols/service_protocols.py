@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 
 if TYPE_CHECKING:
-    from flext_core._protocols import FlextProtocolsResult
+    from flext_core import FlextProtocols
 
     from flext_grpc import t
     from flext_grpc._protocols import FlextGrpcProtocolsRuntimeModels
@@ -38,7 +38,7 @@ class FlextGrpcProtocolsService:
         def collect_client_metrics(
             self,
             channel: FlextGrpcProtocolsChannel.GrpcChannel,
-        ) -> FlextProtocolsResult.Result[Mapping[str, t.Numeric | str]]:
+        ) -> FlextProtocols.Result[Mapping[str, t.Numeric | str]]:
             """Collect gRPC client metrics.
 
             Args:
@@ -53,7 +53,7 @@ class FlextGrpcProtocolsService:
         def collect_server_metrics(
             self,
             server: FlextGrpcProtocolsServer.GrpcServer,
-        ) -> FlextProtocolsResult.Result[Mapping[str, t.Numeric | str]]:
+        ) -> FlextProtocols.Result[Mapping[str, t.Numeric | str]]:
             """Collect gRPC server metrics.
 
             Args:
@@ -68,7 +68,7 @@ class FlextGrpcProtocolsService:
         def collect_stream_metrics(
             self,
             stream: FlextGrpcProtocolsRuntimeModels.GrpcStream,
-        ) -> FlextProtocolsResult.Result[Mapping[str, t.Numeric | str]]:
+        ) -> FlextProtocols.Result[Mapping[str, t.Numeric | str]]:
             """Collect gRPC stream metrics.
 
             Args:
@@ -82,7 +82,7 @@ class FlextGrpcProtocolsService:
 
         def global_metrics(
             self,
-        ) -> FlextProtocolsResult.Result[Mapping[str, t.Numeric | str]]:
+        ) -> FlextProtocols.Result[Mapping[str, t.Numeric | str]]:
             """Get global gRPC metrics.
 
             Returns:
@@ -95,7 +95,7 @@ class FlextGrpcProtocolsService:
             self,
             *,
             interval: float = 60.0,
-        ) -> FlextProtocolsResult.Result[bool]:
+        ) -> FlextProtocols.Result[bool]:
             """Start automatic metrics collection.
 
             Args:
@@ -107,7 +107,7 @@ class FlextGrpcProtocolsService:
             """
             ...
 
-        def stop_metrics_collection(self) -> FlextProtocolsResult.Result[bool]:
+        def stop_metrics_collection(self) -> FlextProtocols.Result[bool]:
             """Stop automatic metrics collection.
 
             Returns:
@@ -124,7 +124,7 @@ class FlextGrpcProtocolsService:
             self,
             target: str,
             options: Mapping[str, t.JsonValue | None] | None = None,
-        ) -> FlextProtocolsResult.Result[Mapping[str, t.Scalar]]:
+        ) -> FlextProtocols.Result[Mapping[str, t.Scalar]]:
             """Create gRPC client configuration.
 
             Args:
@@ -142,7 +142,7 @@ class FlextGrpcProtocolsService:
             host: str,
             port: int,
             options: Mapping[str, t.JsonValue | None] | None = None,
-        ) -> FlextProtocolsResult.Result[Mapping[str, t.Scalar]]:
+        ) -> FlextProtocols.Result[Mapping[str, t.Scalar]]:
             """Create gRPC server configuration.
 
             Args:
@@ -159,7 +159,7 @@ class FlextGrpcProtocolsService:
         def parse_address(
             self,
             address: str,
-        ) -> FlextProtocolsResult.Result[tuple[str, int]]:
+        ) -> FlextProtocols.Result[tuple[str, int]]:
             """Parse gRPC address string.
 
             Args:
@@ -171,7 +171,7 @@ class FlextGrpcProtocolsService:
             """
             ...
 
-        def validate_address(self, address: str) -> FlextProtocolsResult.Result[bool]:
+        def validate_address(self, address: str) -> FlextProtocols.Result[bool]:
             """Validate gRPC address format.
 
             Args:
@@ -183,7 +183,7 @@ class FlextGrpcProtocolsService:
             """
             ...
 
-        def validate_config(self) -> FlextProtocolsResult.Result[bool]:
+        def validate_config(self) -> FlextProtocols.Result[bool]:
             """Validate gRPC configuration.
 
             Returns:

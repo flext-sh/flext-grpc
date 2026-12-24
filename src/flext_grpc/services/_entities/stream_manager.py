@@ -10,9 +10,8 @@ import time
 from collections.abc import MutableMapping
 from typing import TYPE_CHECKING
 
-import flext_grpc
-from flext_grpc import p
-from flext_grpc.services import _entities
+from flext_grpc import c, e, m, p, r, u
+from flext_grpc.services._entities import FlextGrpcMetricsCollectorImpl
 
 if TYPE_CHECKING:
     from flext_grpc import t
@@ -25,7 +24,7 @@ class FlextGrpcStreamManagerImpl:
         """Initialize stream manager with metrics tracking."""
         super().__init__()
         self._active_streams: MutableMapping[str, p.Grpc.StreamRuntimeState] = {}
-        self._metrics = _entities.FlextGrpcMetricsCollectorImpl()
+        self._metrics = FlextGrpcMetricsCollectorImpl()
 
     def close_stream(self, stream: p.Grpc.GrpcStream) -> p.Result[p.Grpc.GrpcStream]:
         """Close a stream and clean up its runtime state.
@@ -40,7 +39,7 @@ class FlextGrpcStreamManagerImpl:
         stream_key = f"{stream.id}_{stream.stream_type}"
         if stream_key in self._active_streams:
             del self._active_streams[stream_key]
-        return flext_grpc.r[p.Grpc.GrpcStream].ok(stream)
+        return r[p.Grpc.GrpcStream].ok(stream)
 
     def create_stream(
         self,
@@ -58,7 +57,7 @@ class FlextGrpcStreamManagerImpl:
         """
         method_name = str(kwargs.get("method_name", "DefaultMethod"))
         stream_type = str(kwargs.get("stream_type", "unary"))
-        stream_result = flext_grpc.u.Grpc.create_stream_entity(
+        stream_result = u.Grpc.create_stream_entity(
             method_name,
             stream_type,
         )
@@ -66,12 +65,12 @@ class FlextGrpcStreamManagerImpl:
             return stream_result
         stream = stream_result.value
         stream_key = f"{stream.id}_{stream.stream_type}"
-        self._active_streams[stream_key] = flext_grpc.m.Grpc.StreamRuntimeState(
-            stream=flext_grpc.m.Grpc.GrpcStream.model_validate(stream),
+        self._active_streams[stream_key] = m.Grpc.StreamRuntimeState(
+            stream=m.Grpc.GrpcStream.model_validate(stream),
             created_at=time.time(),
         )
         self._metrics.record_metric(f"{stream_key}_created", time.time())
-        return flext_grpc.r[p.Grpc.GrpcStream].ok(stream)
+        return r[p.Grpc.GrpcStream].ok(stream)
 
     def send_data(
         self,
@@ -90,13 +89,11 @@ class FlextGrpcStreamManagerImpl:
         """
         stream_key = f"{stream.id}_{stream.stream_type}"
         if stream_key not in self._active_streams:
-            return flext_grpc.e.fail_not_found(
-                flext_grpc.c.ProcessingMode.STREAM, stream.id
-            )
+            return e.fail_not_found(c.ProcessingMode.STREAM, stream.id)
         stream_state = self._active_streams[stream_key]
         stream_state.buffer.append(data)
-        return flext_grpc.r[p.Grpc.Payload].ok(
-            flext_grpc.m.Grpc.Payload.from_values(
+        return r[p.Grpc.Payload].ok(
+            m.Grpc.Payload.from_values(
                 stream_id=stream.id,
                 data_sent=str(data),
                 buffer_size=len(stream_state.buffer),

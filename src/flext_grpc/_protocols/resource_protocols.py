@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 if TYPE_CHECKING:
     from concurrent.futures import Executor
 
-    from flext_core._protocols import FlextProtocolsResult
+    from flext_core import FlextProtocols
 
     from flext_grpc import t
 
@@ -36,7 +36,7 @@ class FlextGrpcProtocolsResource:
 
         def acquire(
             self,
-        ) -> FlextProtocolsResult.Result[FlextGrpcProtocolsResource.GrpcResource]:
+        ) -> FlextProtocols.Result[FlextGrpcProtocolsResource.GrpcResource]:
             """Acquire a resource.
 
             Returns:
@@ -45,7 +45,7 @@ class FlextGrpcProtocolsResource:
             """
             ...
 
-        def cleanup(self) -> FlextProtocolsResult.Result[bool]:
+        def cleanup(self) -> FlextProtocols.Result[bool]:
             """Cleanup all resources.
 
             Returns:
@@ -57,7 +57,7 @@ class FlextGrpcProtocolsResource:
         def release(
             self,
             resource: FlextGrpcProtocolsResource.GrpcResource,
-        ) -> FlextProtocolsResult.Result[bool]:
+        ) -> FlextProtocols.Result[bool]:
             """Release a resource.
 
             Args:
@@ -134,7 +134,7 @@ class FlextGrpcProtocolsResource:
         def __call__(
             self,
             **kwargs: t.Scalar,
-        ) -> FlextProtocolsResult.Result[FlextGrpcProtocolsResource.GrpcResource]:
+        ) -> FlextProtocols.Result[FlextGrpcProtocolsResource.GrpcResource]:
             """Create entity with given arguments.
 
             Args:
@@ -153,7 +153,7 @@ class FlextGrpcProtocolsResource:
         def __call__(
             self,
             **kwargs: t.Scalar,
-        ) -> FlextProtocolsResult.Result[FlextGrpcProtocolsResource.GrpcResource]:
+        ) -> FlextProtocols.Result[FlextGrpcProtocolsResource.GrpcResource]:
             """Execute operation with given arguments.
 
             Args:

@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
-import flext_grpc
-from flext_grpc import FlextGrpcServiceBase, FlextGrpcSettings, c, p
+from flext_grpc import FlextGrpcServiceBase, FlextGrpcSettings, c, m, p, r, u
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -35,7 +34,7 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
             The resulting ``p.Result[p.Grpc.Channel]``.
 
         """
-        return flext_grpc.u.Grpc.create_channel_entity(
+        return u.Grpc.create_channel_entity(
             target=target,
             options={} if options is None else options,
         )
@@ -55,7 +54,7 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
             The resulting ``p.Result[p.Grpc.Client]``.
 
         """
-        return flext_grpc.u.Grpc.create_client_entity(
+        return u.Grpc.create_client_entity(
             target=target,
             options=options,
         )
@@ -85,28 +84,28 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
 
         server_result = self.create_server(host=host, port=port)
         if server_result.failure:
-            return flext_grpc.r[p.Grpc.CompleteSetup].from_failure(server_result)
+            return r[p.Grpc.CompleteSetup].from_failure(server_result)
 
         client_result = self.create_client(target=target)
         if client_result.failure:
-            return flext_grpc.r[p.Grpc.CompleteSetup].from_failure(client_result)
+            return r[p.Grpc.CompleteSetup].from_failure(client_result)
 
         service_result = self.create_service(
             name=service_name,
             methods=resolved_methods,
         )
         if service_result.failure:
-            return flext_grpc.r[p.Grpc.CompleteSetup].from_failure(service_result)
+            return r[p.Grpc.CompleteSetup].from_failure(service_result)
 
-        return flext_grpc.r[p.Grpc.CompleteSetup].ok(
-            flext_grpc.m.Grpc.CompleteSetup(
-                server=flext_grpc.m.Grpc.Server.model_validate(
+        return r[p.Grpc.CompleteSetup].ok(
+            m.Grpc.CompleteSetup(
+                server=m.Grpc.Server.model_validate(
                     server_result.value, from_attributes=True
                 ),
-                client=flext_grpc.m.Grpc.Client.model_validate(
+                client=m.Grpc.Client.model_validate(
                     client_result.value, from_attributes=True
                 ),
-                service=flext_grpc.m.Grpc.Service.model_validate(
+                service=m.Grpc.Service.model_validate(
                     service_result.value, from_attributes=True
                 ),
                 target=target,
@@ -130,7 +129,7 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
             The resulting ``p.Result[p.Grpc.Server]``.
 
         """
-        return flext_grpc.u.Grpc.create_server_entity(
+        return u.Grpc.create_server_entity(
             host=host,
             port=port,
             max_workers=max_workers,
@@ -151,7 +150,7 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
             The resulting ``p.Result[p.Grpc.Service]``.
 
         """
-        return flext_grpc.u.Grpc.create_service_entity(
+        return u.Grpc.create_service_entity(
             name=name,
             methods=[] if methods is None else methods,
         )
@@ -164,7 +163,7 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
             The resulting ``p.Result[FlextGrpcSettings]``.
 
         """
-        return flext_grpc.r[FlextGrpcSettings].ok(self.grpc_config)
+        return r[FlextGrpcSettings].ok(self.grpc_config)
 
     def execute_operation(
         self,
@@ -185,17 +184,17 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
             case "connect_client":
                 target = kwargs.get("target")
                 if not isinstance(target, str):
-                    return flext_grpc.r[FlextGrpcSettings].fail(
+                    return r[FlextGrpcSettings].fail(
                         "connect_client requires string target",
                     )
                 result = self.create_client(target=target)
             case _:
-                return flext_grpc.r[FlextGrpcSettings].fail(
+                return r[FlextGrpcSettings].fail(
                     f"Unknown operation: {request.operation_name}",
                 )
         if result.failure:
-            return flext_grpc.r[FlextGrpcSettings].from_failure(result)
-        return flext_grpc.r[FlextGrpcSettings].ok(self.grpc_config)
+            return r[FlextGrpcSettings].from_failure(result)
+        return r[FlextGrpcSettings].ok(self.grpc_config)
 
     @staticmethod
     def parse_address(address: str) -> p.Result[tuple[str, int]]:
@@ -208,9 +207,9 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
             The resulting ``p.Result[tuple[str, int]]``.
 
         """
-        if not flext_grpc.u.Grpc.validate_target(address):
-            return flext_grpc.r[tuple[str, int]].fail(f"Invalid address: {address}")
-        return flext_grpc.r[tuple[str, int]].ok(flext_grpc.u.Grpc.parse_target(address))
+        if not u.Grpc.validate_target(address):
+            return r[tuple[str, int]].fail(f"Invalid address: {address}")
+        return r[tuple[str, int]].ok(u.Grpc.parse_target(address))
 
     @staticmethod
     def validate_target(target: str) -> bool:
@@ -223,7 +222,7 @@ class FlextGrpcApiRuntime(FlextGrpcServiceBase):
             The resulting ``bool``.
 
         """
-        return flext_grpc.u.Grpc.validate_target(target)
+        return u.Grpc.validate_target(target)
 
 
 __all__: list[str] = ["FlextGrpcApiRuntime"]
