@@ -11,7 +11,9 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import time
 from socket import AF_INET, SOCK_STREAM, socket
+from threading import Event, Thread
 from typing import TYPE_CHECKING
 
 from flext_infra import FlextInfraTestRunner
@@ -69,16 +71,30 @@ class TestsFlextGrpcServices:
         configured = FlextGrpcSettings(Grpc={"timeout": 0.2})
         facade = FlextGrpc(runtime_settings=configured)
         tm.that(facade.grpc_config.Grpc.timeout, eq=configured.Grpc.timeout)
-        with socket(AF_INET, SOCK_STREAM) as available_port:
-            available_port.bind(("127.0.0.1", 0))
-            port = available_port.getsockname()[1]
-        server = tm.ok(facade.create_server(host="127.0.0.1", port=port))
-        started = tm.ok(facade.start_server(server))
-        client = tm.ok(facade.connect_client(f"127.0.0.1:{port}"))
-        tm.ok(facade.stop_server(started))
-        tm.fail(
-            facade.make_call(client, c.Grpc.ServiceMethod.ECHO.value, {"message": "x"})
-        )
+        with socket(AF_INET, SOCK_STREAM) as silent_peer:
+            silent_peer.bind(("127.0.0.1", 0))
+            silent_peer.listen()
+
+            def open_connection() -> None:
+                """Complete the HTTP/2 handshake, then never answer a call."""
+                connection, _ = silent_peer.accept()
+                with connection:
+                    connection.sendall(b"\x00\x00\x00\x04\x00\x00\x00\x00\x00")
+                    answered.wait(10)
+
+            answered = Event()
+            Thread(target=open_connection, daemon=True).start()
+            client = tm.ok(
+                facade.connect_client(f"127.0.0.1:{silent_peer.getsockname()[1]}")
+            )
+            started = time.monotonic()
+            outcome = facade.make_call(
+                client, c.Grpc.ServiceMethod.ECHO.value, {"message": "x"}
+            )
+            elapsed = time.monotonic() - started
+            answered.set()
+        tm.fail(outcome, has="DEADLINE_EXCEEDED")
+        tm.that(elapsed, lt=1.5)
 
     # -- Facade: create_stream -------------------------------------------
 
