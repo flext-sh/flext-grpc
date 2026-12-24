@@ -79,7 +79,9 @@ class FlextGrpcClient(s):
             The resulting ``p.Result[p.Grpc.Payload]``.
 
         """
-        return self._client_manager.make_call(client, method, request)
+        return self._client_manager.make_call(
+            client, method, request, timeout=self.grpc_config.Grpc.timeout
+        )
 
 
 __all__: list[str] = ["FlextGrpcClient"]

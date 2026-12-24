@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 
 from flext_infra import FlextInfraTestRunner
 
-from tests import FlextGrpc, c, t, tm
+from tests import FlextGrpc, FlextGrpcSettings, c, t, tm
 
 if TYPE_CHECKING:
     from tests import FlextGrpcConnectionPoolImpl, FlextGrpcMetricsCollectorImpl
@@ -62,6 +62,23 @@ class TestsFlextGrpcServices:
                     tm.ok(grpc_facade.disconnect_client(client))
             finally:
                 tm.ok(grpc_facade.stop_server(started_server))
+
+    @staticmethod
+    def test_injected_settings_reach_the_call_deadline() -> None:
+        """The facade reports and applies the settings it was composed with."""
+        configured = FlextGrpcSettings(Grpc={"timeout": 0.2})
+        facade = FlextGrpc(runtime_settings=configured)
+        tm.that(facade.grpc_config.Grpc.timeout, eq=configured.Grpc.timeout)
+        with socket(AF_INET, SOCK_STREAM) as available_port:
+            available_port.bind(("127.0.0.1", 0))
+            port = available_port.getsockname()[1]
+        server = tm.ok(facade.create_server(host="127.0.0.1", port=port))
+        started = tm.ok(facade.start_server(server))
+        client = tm.ok(facade.connect_client(f"127.0.0.1:{port}"))
+        tm.ok(facade.stop_server(started))
+        tm.fail(
+            facade.make_call(client, c.Grpc.ServiceMethod.ECHO.value, {"message": "x"})
+        )
 
     # -- Facade: create_stream -------------------------------------------
 

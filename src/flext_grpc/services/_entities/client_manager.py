@@ -107,6 +107,8 @@ class FlextGrpcClientManagerImpl:
         client: p.Grpc.Client,
         method: str,
         request: t.JsonMapping | None,
+        *,
+        timeout: float,
     ) -> p.Result[p.Grpc.Payload]:
         """Execute a gRPC call through the client.
 
@@ -114,6 +116,7 @@ class FlextGrpcClientManagerImpl:
             client: Client entity used for the call.
             method: RPC method name to invoke.
             request: Optional request payload mapping.
+            timeout: Seconds the call may take.
 
         Returns:
             The resulting ``p.Result[p.Grpc.Payload]``.
@@ -129,15 +132,17 @@ class FlextGrpcClientManagerImpl:
             )
         grpc_channel = self._active_channels[target]
         if method == c.Grpc.ServiceMethod.ECHO.value:
-            return self._call_echo(grpc_channel, request)
+            return self._call_echo(grpc_channel, request, timeout=timeout)
         if method == c.Grpc.ServiceMethod.HEALTH_CHECK.value:
-            return self._call_health_check(grpc_channel, request)
+            return self._call_health_check(grpc_channel, request, timeout=timeout)
         return r[p.Grpc.Payload].fail(f"Unsupported method: {method}")
 
     @staticmethod
     def _call_echo(
         channel: p.Grpc.GrpcChannel,
         request: t.JsonMapping | None,
+        *,
+        timeout: float,
     ) -> p.Result[p.Grpc.Payload]:
         """Run the generated Echo RPC and expose its reply as a payload.
 
@@ -153,6 +158,7 @@ class FlextGrpcClientManagerImpl:
             c.Grpc.ServiceMethod.ECHO,
             echo_request.value,
             m.Grpc.EchoResponse,
+            timeout=timeout,
         )
         return echo_result.map(
             lambda echo_response: m.Grpc.Payload.from_values(
@@ -167,6 +173,8 @@ class FlextGrpcClientManagerImpl:
     def _call_health_check(
         channel: p.Grpc.GrpcChannel,
         request: t.JsonMapping | None,
+        *,
+        timeout: float,
     ) -> p.Result[p.Grpc.Payload]:
         """Run the generated HealthCheck RPC and expose its reply as a payload.
 
@@ -182,6 +190,7 @@ class FlextGrpcClientManagerImpl:
             c.Grpc.ServiceMethod.HEALTH_CHECK,
             health_request.value,
             m.Grpc.HealthResponse,
+            timeout=timeout,
         )
         return health_result.map(
             lambda health_response: m.Grpc.Payload.from_values(
