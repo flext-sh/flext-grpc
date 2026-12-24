@@ -199,7 +199,7 @@ class FlextGrpcUtilitiesGrpcService:
         request: p.BaseModel,
         response_type: type[TModel],
         *,
-        timeout: float,
+        timeout: float = c.Grpc.NETWORK_DEFAULT_TIMEOUT,
     ) -> p.Result[TModel]:
         """Call one unary RPC through the generated stub over ``channel``.
 
