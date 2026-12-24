@@ -32,8 +32,11 @@ class FlextGrpcServiceBase(FlextService[FlextGrpcSettings], ABC):
 
     @property
     def grpc_config(self) -> FlextGrpcSettings:
-        """Runtime gRPC configuration bound to this facade instance."""
-        return self._grpc_config
+        """The injected runtime settings, or this facade's own defaults."""
+        injected = self.runtime_settings
+        return (
+            injected if isinstance(injected, FlextGrpcSettings) else self._grpc_config
+        )
 
     @override
     def execute(self) -> p.Result[FlextGrpcSettings]:
