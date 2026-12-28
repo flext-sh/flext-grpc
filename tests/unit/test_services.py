@@ -11,9 +11,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import time
 from socket import AF_INET, SOCK_STREAM, socket
-from threading import Event, Thread
 from typing import TYPE_CHECKING
 
 from flext_infra import FlextInfraTestRunner
