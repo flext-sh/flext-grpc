@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 from flext_infra import FlextInfraTestRunner
 
-from tests import FlextGrpc, FlextGrpcSettings, c, t, tm
+from tests import FlextGrpc, FlextGrpcSettings, api, c, m, t, tm, u
 
 if TYPE_CHECKING:
     from tests import FlextGrpcConnectionPoolImpl, FlextGrpcMetricsCollectorImpl
@@ -66,35 +66,67 @@ class TestsFlextGrpcServices:
                 tm.ok(grpc_facade.stop_server(started_server))
 
     @staticmethod
-    def test_injected_settings_reach_the_call_deadline() -> None:
-        """The facade reports and applies the settings it was composed with."""
-        configured = FlextGrpcSettings(Grpc={"timeout": 0.2})
-        facade = FlextGrpc(runtime_settings=configured)
-        tm.that(facade.grpc_config.Grpc.timeout, eq=configured.Grpc.timeout)
-        with socket(AF_INET, SOCK_STREAM) as silent_peer:
-            silent_peer.bind(("127.0.0.1", 0))
-            silent_peer.listen()
-
-            def open_connection() -> None:
-                """Complete the HTTP/2 handshake, then never answer a call."""
-                connection, _ = silent_peer.accept()
-                with connection:
-                    connection.sendall(b"\x00\x00\x00\x04\x00\x00\x00\x00\x00")
-                    answered.wait(10)
-
-            answered = Event()
-            Thread(target=open_connection, daemon=True).start()
-            client = tm.ok(
-                facade.connect_client(f"127.0.0.1:{silent_peer.getsockname()[1]}")
+    @FlextInfraTestRunner.nodes.mark.parametrize("source", ["instance", "overrides"])
+    def test_injected_settings_reach_the_call_deadline(
+        source: str,
+        slow_server: str,
+    ) -> None:
+        """A call to a slow handler expires at the composed timeout."""
+        timeout = 0.2
+        facade = (
+            FlextGrpc(
+                runtime_settings=FlextGrpcSettings.model_validate(
+                    {"Grpc": {"timeout": timeout}},
+                ),
             )
-            started = time.monotonic()
-            outcome = facade.make_call(
-                client, c.Grpc.ServiceMethod.ECHO.value, {"message": "x"}
-            )
-            elapsed = time.monotonic() - started
-            answered.set()
-        tm.fail(outcome, has="DEADLINE_EXCEEDED")
-        tm.that(elapsed, lt=1.5)
+            if source == "instance"
+            else FlextGrpc(settings_overrides={"Grpc": {"timeout": timeout}})
+        )
+        tm.that(facade.grpc_config.Grpc.timeout, eq=timeout)
+        client = tm.ok(facade.connect_client(slow_server))
+        try:
+            for method, request in (
+                (c.Grpc.ServiceMethod.ECHO, {"message": "x"}),
+                (c.Grpc.ServiceMethod.HEALTH_CHECK, {"service": "x"}),
+            ):
+                tm.fail(
+                    facade.make_call(client, method.value, request),
+                    has="DEADLINE_EXCEEDED",
+                )
+        finally:
+            tm.ok(facade.disconnect_client(client))
+
+    @staticmethod
+    def test_settings_of_another_type_are_refused() -> None:
+        """Foreign settings fail loudly instead of falling back to defaults."""
+        facade = FlextGrpc(runtime_settings=api().settings)
+        with FlextInfraTestRunner.nodes.raises(TypeError, match="FlextGrpcSettings"):
+            _ = facade.grpc_config
+
+    @staticmethod
+    def test_unary_call_without_timeout_still_answers(grpc_facade: FlextGrpc) -> None:
+        """A caller written before the ``timeout`` keyword keeps working."""
+        with socket(AF_INET, SOCK_STREAM) as available_port:
+            available_port.bind(("127.0.0.1", 0))
+            port = available_port.getsockname()[1]
+        server = tm.ok(grpc_facade.create_server(host="127.0.0.1", port=port))
+        started = tm.ok(grpc_facade.start_server(server))
+        try:
+            channel = tm.ok(u.Grpc.open_insecure_channel(f"127.0.0.1:{port}"))
+            try:
+                reply = tm.ok(
+                    u.Grpc.invoke_unary(
+                        channel,
+                        c.Grpc.ServiceMethod.ECHO,
+                        m.Grpc.EchoRequest(message="legacy"),
+                        m.Grpc.EchoResponse,
+                    ),
+                )
+                tm.that(reply.message, eq="legacy")
+            finally:
+                channel.close()
+        finally:
+            tm.ok(grpc_facade.stop_server(started))
 
     # -- Facade: create_stream -------------------------------------------
 

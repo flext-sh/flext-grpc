@@ -93,9 +93,16 @@ print(server.host, server.port)
 
 `grpc.create_client(target)` accepts a target address and also returns a typed `Result`.
 Use `grpc.connect_client(target)` when a client connection is needed. The timeout field
-belongs to settings and is not a keyword argument of either method. A failed connection
-attempt cancels its readiness subscription and closes the runtime channel before
-returning a failure result.
+belongs to settings and is not a keyword argument of either method. `Grpc.timeout` is
+the deadline of every `grpc.make_call`; the call returns a failure result when it
+expires. It does not bound `grpc.connect_client`, whose readiness wait is the constant
+`c.Grpc.NETWORK_DEFAULT_CHANNEL_READY_TIMEOUT`. A failed connection attempt cancels its
+readiness subscription and closes the runtime channel before returning a failure
+result.
+
+The facade uses the process-wide `FlextGrpcSettings` unless the composition root passes
+`runtime_settings` or `settings_overrides`. Settings of another type raise `TypeError`
+when the facade first reads them.
 
 ## TLS and advanced options
 
