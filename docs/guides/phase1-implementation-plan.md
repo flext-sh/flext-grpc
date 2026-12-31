@@ -10,7 +10,7 @@
 This page preserves the historical Phase 1 intent. Its old coverage percentages, file
 paths, failure counts, and schedules were point-in-time observations and are not
 acceptance criteria for the current branch. Current work and closure evidence belong to
-the canonical Bead and the associated PR/CI run.
+the work record and the associated PR/CI run.
 
 ## Accepted behavior
 
@@ -35,4 +35,4 @@ make build
 Use `make help` to inspect the branch-matched command contract. Investigate nonzero
 exits, warnings, skips, missing reports, empty collections, and slow commands at their
 owners. Record the command, working directory, exit code, decisive output, and commit
-SHA in the Bead and PR. Revalidate the exact integration SHA after landing.
+SHA in the work record and PR. Revalidate the exact integration SHA after landing.
