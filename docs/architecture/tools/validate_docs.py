@@ -17,10 +17,10 @@ from typing import TYPE_CHECKING, Annotated
 
 from flext_cli import cli, m as cli_models
 
-from flext_grpc import c, m, r, t
+from docs import c, m, r, t
 
 if TYPE_CHECKING:
-    from flext_grpc import p
+    from docs import p
 
 
 """FLEXT-gRPC Architecture Documentation Validation.
