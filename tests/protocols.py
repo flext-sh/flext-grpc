@@ -10,7 +10,7 @@ from typing import Protocol, runtime_checkable
 
 from flext_tests import FlextTestsProtocols
 
-from flext_grpc import FlextGrpcProtocols
+from tests import FlextGrpcProtocols
 
 
 class TestsFlextGrpcProtocols(FlextTestsProtocols, FlextGrpcProtocols):
